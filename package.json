@@ -35,7 +35,7 @@
     "eas:submit:android:production": "npm run eas:submit:android:production --workspace @poker/mobile"
   },
   "devDependencies": {
-    "prettier": "3.9.6",
+    "prettier": "3.10.1",
     "turbo": "^2",
     "typescript": "~5.8.3"
   },
