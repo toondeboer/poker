@@ -33,6 +33,13 @@ interface TimerExpirationAlertProps {
   missedRounds?: number;
   onDismiss: () => void;
   onNextBlinds: () => void;
+  /**
+   * iOS only: called once the alert has finished closing, which is the
+   * earliest a full-screen ad can be presented (see
+   * `useRoundChangeInterstitial`). This is why the modal stays mounted while
+   * hidden: an unmounted modal never reports its dismissal.
+   */
+  onClosed?: () => void;
 }
 
 export function TimerExpirationAlert({
@@ -42,6 +49,7 @@ export function TimerExpirationAlert({
   missedRounds = 0,
   onDismiss,
   onNextBlinds,
+  onClosed,
 }: TimerExpirationAlertProps) {
   const { width, height } = useWindowDimensions();
 
@@ -98,14 +106,13 @@ export function TimerExpirationAlert({
     }
   }, [visible, pulse1, pulse2]);
 
-  if (!visible) return null;
-
   return (
     <Modal
       visible={visible}
       animationType="fade"
       transparent={true}
       statusBarTranslucent={true}
+      onDismiss={onClosed}
     >
       {/* Backdrop */}
       <View style={styles.backdrop}>

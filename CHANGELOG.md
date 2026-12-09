@@ -24,7 +24,11 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   full-screen ad then opens over it; the clock keeps correct time underneath. `shouldShowInterstitial`
   in `@poker/core` refuses one for Pro and Club, before the consent gate, and in the first 3 minutes
   after launch. Preloaded, so it appears at once or that round gets none. Non-personalized like the
-  banner, so the privacy policy and store declarations are unchanged.
+  banner, so the privacy policy and store declarations are unchanged. **On iOS it waits for the
+  alert to finish closing** (the modal's `onDismiss`), because iOS refuses to present an ad while
+  another screen is still on top; candidate 1 used a fixed 500 ms instead and showed no ad on iOS at
+  all. For Pro and Club no ad is requested either, not only not shown, and a showing that fails keeps
+  the next round due one.
 
 ### Changed
 
