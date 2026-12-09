@@ -72,7 +72,7 @@ export default function PokerTimer() {
     handleNextBlinds,
   } = useTimer();
 
-  const withRoundChangeAd = useRoundChangeInterstitial();
+  const { withRoundChangeAd, onAlertClosed } = useRoundChangeInterstitial();
 
   const { revealed, reportContentSettled } = useAppReady();
   const promptToRecordGame = useEndOfGamePrompt();
@@ -430,6 +430,7 @@ export default function PokerTimer() {
         missedRounds={missedRounds}
         onDismiss={withRoundChangeAd(dismissTimerAlert)}
         onNextBlinds={withRoundChangeAd(handleNextBlinds)}
+        onClosed={onAlertClosed}
       />
     </View>
   );

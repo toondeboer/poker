@@ -1,6 +1,10 @@
 // src/services/interstitial.ts
 import { AdEventType, InterstitialAd } from "react-native-google-mobile-ads";
-import { shouldShowInterstitial, type AdPolicyInput } from "@poker/core";
+import {
+  shouldShowAds,
+  shouldShowInterstitial,
+  type AdPolicyInput,
+} from "@poker/core";
 import { INTERSTITIAL_AD_UNIT_ID } from "@/src/services/ads";
 
 /**
@@ -19,6 +23,13 @@ import { INTERSTITIAL_AD_UNIT_ID } from "@/src/services/ads";
 /** When this launch began. Module scope is evaluated once per JS launch. */
 const launchedAt = Date.now();
 let roundsSinceLastAd = 0;
+/**
+ * The count an ad was shown against, held until the SDK says it opened. A
+ * failed presentation does not reject `show()` (it resolves as soon as the
+ * request is handed over) but arrives as an ERROR event, so this is how the
+ * count gets back to the next round instead of being lost with the ad.
+ */
+let countBeingShown: number | null = null;
 let ad: InterstitialAd | null = null;
 
 function getAd() {
@@ -30,6 +41,18 @@ function getAd() {
   // here: the next `preloadInterstitial` call (at the next round change) tries
   // again, which is retry enough for an ad.
   ad.addAdEventListener(AdEventType.CLOSED, () => ad?.load());
+  ad.addAdEventListener(AdEventType.OPENED, () => {
+    countBeingShown = null;
+  });
+  ad.addAdEventListener(AdEventType.ERROR, () => {
+    // A failed load is retried at the next round change (`onRoundChanged`). A failed
+    // presentation also drops the loaded ad, so load the next one now and keep
+    // the count: the next round change is still due one.
+    if (countBeingShown === null) return;
+    roundsSinceLastAd = countBeingShown;
+    countBeingShown = null;
+    ad?.load();
+  });
   return ad;
 }
 
@@ -48,6 +71,10 @@ export function preloadInterstitial() {
  * throws: a missed ad is not worth an error anywhere.
  */
 export function onRoundChanged(adPolicy: AdPolicyInput) {
+  // Pro and Club, or no consent answer yet: not only no ad, no ad request
+  // either. Before this check the `load()` below ran for Pro users too, and
+  // without a consent decision, fetching ads nobody would ever see.
+  if (!shouldShowAds(adPolicy)) return;
   roundsSinceLastAd += 1;
   const current = getAd();
   if (!current.loaded) {
@@ -63,10 +90,12 @@ export function onRoundChanged(adPolicy: AdPolicyInput) {
     launchedAt,
   });
   if (!eligible) return;
-  const counted = roundsSinceLastAd;
+  countBeingShown = roundsSinceLastAd;
   roundsSinceLastAd = 0;
   current.show().catch(() => {
     // Nothing was shown after all; keep the count so the next round is due.
-    roundsSinceLastAd = counted;
+    if (countBeingShown === null) return;
+    roundsSinceLastAd = countBeingShown;
+    countBeingShown = null;
   });
 }
