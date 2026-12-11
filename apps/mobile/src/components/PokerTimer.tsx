@@ -21,6 +21,7 @@ import { useRouter } from "expo-router";
 import { TimerExpirationAlert } from "./TimerExpirationAlert";
 import { BannerAdSlot } from "./ads/BannerAdSlot";
 import { useRoundChangeInterstitial } from "@/src/hooks/useRoundChangeInterstitial";
+import { Paywall } from "@/src/components/paywall/Paywall";
 import { useAppReady } from "./AppReadyGate";
 import { useEndOfGamePrompt } from "@/src/hooks/useEndOfGamePrompt";
 
@@ -72,7 +73,8 @@ export default function PokerTimer() {
     handleNextBlinds,
   } = useTimer();
 
-  const withRoundChangeAd = useRoundChangeInterstitial();
+  const { withRoundChangeAd, onAlertClosed, adFreeOffer, alertBlocked } =
+    useRoundChangeInterstitial({ alertShowing: showTimerAlert });
 
   const { revealed, reportContentSettled } = useAppReady();
   const promptToRecordGame = useEndOfGamePrompt();
@@ -424,12 +426,21 @@ export default function PokerTimer() {
 
       {/* Timer Expiration Alert */}
       <TimerExpirationAlert
-        visible={showTimerAlert}
+        visible={showTimerAlert && !alertBlocked}
         currentLevel={currentBlindIndex + 1}
         nextBlindLevel={nextBlindLevel}
         missedRounds={missedRounds}
         onDismiss={withRoundChangeAd(dismissTimerAlert)}
         onNextBlinds={withRoundChangeAd(handleNextBlinds)}
+        onClosed={onAlertClosed}
+      />
+
+      {/* The "go ad-free" offer before the first full-screen ad of a launch. */}
+      <Paywall
+        visible={adFreeOffer.visible}
+        onClose={adFreeOffer.onClose}
+        onClosed={adFreeOffer.onClosed}
+        adNext
       />
     </View>
   );

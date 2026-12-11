@@ -9,20 +9,59 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-11-27 — iOS & Android
+
+### Release
+
+- **Cut for 1.2.2.** The accumulated `[Unreleased]` entries are rolled into this heading; the date is
+  the cut date and is corrected to the ship date when the release goes live. Native versions bumped
+  to 1.2.2 in `Info.plist`, `build.gradle` and `app.json`.
+
 ### Added
 
-- Mobile: **full-screen (interstitial) ads for free users, at every round change.** Answering the
-  end-of-round alert works exactly as before — "next round" starts the clock straight away — and a
-  full-screen ad then opens over it; the clock keeps correct time underneath. `shouldShowInterstitial`
-  in `@poker/core` refuses one for Pro and Club, before the consent gate, and in the first 3 minutes
-  after launch. Preloaded, so it appears at once or that round gets none. Non-personalized like the
-  banner, so the privacy policy and store declarations are unchanged.
+- Mobile: **full-screen (interstitial) ads for free users, at every other round change.** Answering
+  the end-of-round alert works exactly as before — "next round" starts the clock straight away — and
+  a full-screen ad then opens over it; the clock keeps correct time underneath. `shouldShowInterstitial`
+  in `@poker/core` refuses one for Pro and Club and before the consent gate. The count of round
+  changes starts at launch, so the first round change after opening the app never shows one —
+  reopening onto a round that ended while the app was closed doesn't greet you with an ad. (Candidates
+  1 and 2 showed one at every round change after a 3-minute launch grace; every other round is
+  clear of AdMob's "one interstitial per two user actions" guidance, and needs no timer.) Preloaded, so it appears at once or that round gets none. Non-personalized like the
+  banner, so the privacy policy and store declarations are unchanged. **On iOS it waits for the
+  alert to finish closing** (the modal's `onDismiss`), because iOS refuses to present an ad while
+  another screen is still on top; candidate 1 used a fixed 500 ms instead and showed no ad on iOS at
+  all. For Pro and Club no ad is requested either, not only not shown, and a showing that fails keeps
+  the next round due one.
+
+- Mobile: **a "go ad-free" offer before the first full-screen ad of each launch.** Instead of the
+  ad, the Pro paywall opens first, headed "An ad plays next", with Unlock Pro, the 14-day trial where
+  it can be started, and "Continue to ad". Continuing closes it and the ad opens once it has fully
+  closed (the same iOS reason as above, via a new `onClosed` on the shared sheet); buying Pro or
+  starting the trial there means no ad at all. Offered only when an ad is actually loaded, so
+  "Continue to ad" always leads to one, and only once per launch, because every extra tap here is
+  one a host makes mid-game. A round that runs out while the offer is open closes it and the round-end alert
+  takes over (on iOS it could not present over the sheet at all, and the level was left paused
+  with no alert); that ad is skipped and the next round change shows it.
 
 ### Changed
+
+- Mobile: **recording a game from the end-of-game prompt starts the next one at level 1.** Resetting
+  after the blinds have climbed asks "Record this game?"; once that record is saved, the blinds go
+  back to level 1, and the prompt now says so. Reset on its own still keeps the level, so re-clocking
+  a round after an interruption never loses your place, and a game recorded from the leaderboard's
+  own button (which may be an old one, with a tournament running) never moves the blinds. Pro only,
+  like the leaderboard.
 
 - Tooling: **CI runs on every push to `release/**`**, not only on pull requests into it. PR runs
   test each change against a proposed merge; the push run tests the merged branch that becomes the
   binary.
+
+### Fixed
+
+- Mobile: **the round-end alert no longer says the app "was closed" when it wasn't.** When more
+  than a round's worth of time has passed, it now says the level ran out "while the timer wasn't on
+  screen". A full-screen ad left open for a whole round counts as the app being away on Android
+  (the ad is its own activity), and the old wording described something that had not happened.
 
 ## [1.2.1] - 2026-11-20 — iOS & Android
 
@@ -1975,7 +2014,8 @@ _Before Android's launch. Reconstructed from build history — approximate._
 - Initial App Store release: a poker tournament timer with configurable blind levels, a
   per-round countdown, background timing, iOS Live Activities, and an Android foreground service.
 
-[Unreleased]: https://github.com/toondeboer/poker/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/toondeboer/poker/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/toondeboer/poker/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/toondeboer/poker/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/toondeboer/poker/compare/v1.1.4...v1.2.0
 [1.1.4]: https://github.com/toondeboer/poker/compare/v1.1.3...v1.1.4

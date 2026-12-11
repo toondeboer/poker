@@ -22,7 +22,10 @@ interface TimerExpirationAlertProps {
   };
   /**
    * Rounds' worth of time that passed beyond the one that ran out, before the
-   * app was reopened. Only ever non-zero when the app was away — nothing counts
+   * timer was back on screen. Only ever non-zero when the app was away — closed,
+   * in the background, or covered by a full-screen ad that was left open (on
+   * Android an ad is its own activity, so the app counts as away). The wording
+   * says "wasn't on screen" rather than "was closed" for that reason. Nothing counts
    * rounds while it isn't running, so the level still advances by exactly one and
    * this is what stops a 40-minute absence from looking like a normal round
    * change.
@@ -30,6 +33,13 @@ interface TimerExpirationAlertProps {
   missedRounds?: number;
   onDismiss: () => void;
   onNextBlinds: () => void;
+  /**
+   * iOS only: called once the alert has finished closing, which is the
+   * earliest a full-screen ad can be presented (see
+   * `useRoundChangeInterstitial`). This is why the modal stays mounted while
+   * hidden: an unmounted modal never reports its dismissal.
+   */
+  onClosed?: () => void;
 }
 
 export function TimerExpirationAlert({
@@ -39,6 +49,7 @@ export function TimerExpirationAlert({
   missedRounds = 0,
   onDismiss,
   onNextBlinds,
+  onClosed,
 }: TimerExpirationAlertProps) {
   const { width, height } = useWindowDimensions();
 
@@ -95,14 +106,13 @@ export function TimerExpirationAlert({
     }
   }, [visible, pulse1, pulse2]);
 
-  if (!visible) return null;
-
   return (
     <Modal
       visible={visible}
       animationType="fade"
       transparent={true}
       statusBarTranslucent={true}
+      onDismiss={onClosed}
     >
       {/* Backdrop */}
       <View style={styles.backdrop}>
@@ -164,8 +174,8 @@ export function TimerExpirationAlert({
                 <Text style={styles.missedRoundsText}>
                   This level ran out about {missedRounds + 1}{" "}
                   {missedRounds + 1 === 1 ? "round" : "rounds"} ago, while the
-                  app was closed. Blinds only go up here, so the tournament
-                  picks up from the next level.
+                  timer wasn&apos;t on screen. Blinds only go up here, so the
+                  tournament picks up from the next level.
                 </Text>
               </View>
             )}
