@@ -1,5 +1,5 @@
 // src/components/ui/Sheet.tsx
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Easing,
@@ -69,9 +69,20 @@ export function Sheet({
   footer,
   gestureDismissible = true,
   maxContentHeightRatio = 0.6,
+  onClosed,
 }: {
   visible: boolean;
   onClose: () => void;
+  /**
+   * Called once the sheet has finished closing and its modal is gone — later
+   * than `onClose`, which only asks for it to close. **This is the earliest a
+   * full-screen ad can open on iOS**, which presents one view controller at a
+   * time and refuses an ad while a modal is still on its way out (1.2.2's D1,
+   * where the alert's fade-out did exactly that). iOS reports it from the
+   * modal's own `onDismiss`; Android, whose ad is its own activity, when the
+   * exit animation ends.
+   */
+  onClosed?: () => void;
   /** Omit when the content renders its own headline. */
   title?: string;
   children: ReactNode;
@@ -214,6 +225,13 @@ export function Sheet({
   // The Modal has to outlive `visible` so the exit animation can play before the
   // content unmounts. `rendered` is what actually drives it.
   const [rendered, setRendered] = useState(visible);
+  // The latest `onClosed`, for the exit animation's callback. That callback is
+  // created in the effect below, which must not re-run (and restart the
+  // animation) every time a parent passes a new function.
+  const onClosedRef = useRef(onClosed);
+  useEffect(() => {
+    onClosedRef.current = onClosed;
+  });
   if (visible && !rendered) {
     setRendered(true);
     // Park it off-screen *before* the content mounts. Setting this from an
@@ -237,7 +255,10 @@ export function Sheet({
         duration: EXIT_MS,
         easing: Easing.in(Easing.cubic),
         useNativeDriver: true,
-      }).start(() => setRendered(false));
+      }).start(() => {
+        setRendered(false);
+        if (Platform.OS !== "ios") onClosedRef.current?.();
+      });
     }
   }, [visible, rendered, height, translateY]);
 
@@ -300,6 +321,9 @@ export function Sheet({
         statusBarTranslucent
         navigationBarTranslucent
         onRequestClose={onClose}
+        // iOS only, and only because the Modal stays mounted with `visible`
+        // false: see `onClosed`.
+        onDismiss={onClosed}
       >
         <View style={styles.fill}>
           {/* Rendered before the sheet so it sits behind it: taps outside land

@@ -1,6 +1,7 @@
 // src/services/interstitial.ts
 import { AdEventType, InterstitialAd } from "react-native-google-mobile-ads";
 import {
+  shouldOfferAdFreeFirst,
   shouldShowAds,
   shouldShowInterstitial,
   type AdPolicyInput,
@@ -20,9 +21,11 @@ import { INTERSTITIAL_AD_UNIT_ID } from "@/src/services/ads";
  * declarations promise exactly that.
  */
 
-/** When this launch began. Module scope is evaluated once per JS launch. */
-const launchedAt = Date.now();
+// Module scope is evaluated once per JS launch, so both counts start at zero on
+// every launch — which is what keeps the first round change after a launch
+// ad-free (see `INTERSTITIAL_EVERY_N_ROUNDS`).
 let roundsSinceLastAd = 0;
+let offersMadeThisLaunch = 0;
 /**
  * The count an ad was shown against, held until the SDK says it opened. A
  * failed presentation does not reject `show()` (it resolves as soon as the
@@ -66,30 +69,61 @@ export function preloadInterstitial() {
 }
 
 /**
- * Call once per round change the user confirmed (the end-of-round alert).
- * Counts it, and shows the preloaded ad if the policy allows one now. Never
- * throws: a missed ad is not worth an error anywhere.
+ * What a round change led to. `"offer"` means an ad is due and ready, but the
+ * "go ad-free" offer comes first: the caller shows it, and calls
+ * {@link showOfferedAd} once it has closed.
  */
-export function onRoundChanged(adPolicy: AdPolicyInput) {
+export type RoundChangeOutcome = "none" | "ad" | "offer";
+
+/**
+ * Call once per round change the user confirmed (the end-of-round alert).
+ * Counts it, and shows the preloaded ad if the policy allows one now — or asks
+ * for the ad-free offer first. Never throws: a missed ad is not worth an error
+ * anywhere.
+ */
+export function onRoundChanged(adPolicy: AdPolicyInput): RoundChangeOutcome {
   // Pro and Club, or no consent answer yet: not only no ad, no ad request
   // either. Before this check the `load()` below ran for Pro users too, and
   // without a consent decision, fetching ads nobody would ever see.
-  if (!shouldShowAds(adPolicy)) return;
+  if (!shouldShowAds(adPolicy)) return "none";
   roundsSinceLastAd += 1;
   const current = getAd();
   if (!current.loaded) {
     // An earlier load failed, or this one is still in flight: try again so the
-    // next round change has one.
+    // next round change has one. Checked before the offer too, so that its
+    // "Continue to ad" is never a promise with no ad behind it.
+    current.load();
+    return "none";
+  }
+  if (!shouldShowInterstitial({ ...adPolicy, roundsSinceLastAd })) {
+    return "none";
+  }
+  if (shouldOfferAdFreeFirst({ offersMadeThisLaunch })) {
+    offersMadeThisLaunch += 1;
+    return "offer";
+  }
+  show(current);
+  return "ad";
+}
+
+/**
+ * The ad the offer stood in front of, once the offer has fully closed. Checks
+ * the policy again with the caller's current answer, because the offer is the
+ * Pro paywall: somebody who bought Pro or started the trial there gets no ad.
+ */
+export function showOfferedAd(adPolicy: AdPolicyInput) {
+  if (!shouldShowAds(adPolicy)) return;
+  const current = getAd();
+  // Expired or dropped while the offer was open: the count stands, so the next
+  // round change is due one.
+  if (!current.loaded) {
     current.load();
     return;
   }
-  const eligible = shouldShowInterstitial({
-    ...adPolicy,
-    roundsSinceLastAd,
-    now: Date.now(),
-    launchedAt,
-  });
-  if (!eligible) return;
+  show(current);
+}
+
+function show(current: InterstitialAd) {
   countBeingShown = roundsSinceLastAd;
   roundsSinceLastAd = 0;
   current.show().catch(() => {

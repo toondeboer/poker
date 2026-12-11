@@ -19,16 +19,29 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ### Added
 
-- Mobile: **full-screen (interstitial) ads for free users, at every round change.** Answering the
-  end-of-round alert works exactly as before — "next round" starts the clock straight away — and a
-  full-screen ad then opens over it; the clock keeps correct time underneath. `shouldShowInterstitial`
-  in `@poker/core` refuses one for Pro and Club, before the consent gate, and in the first 3 minutes
-  after launch. Preloaded, so it appears at once or that round gets none. Non-personalized like the
+- Mobile: **full-screen (interstitial) ads for free users, at every other round change.** Answering
+  the end-of-round alert works exactly as before — "next round" starts the clock straight away — and
+  a full-screen ad then opens over it; the clock keeps correct time underneath. `shouldShowInterstitial`
+  in `@poker/core` refuses one for Pro and Club and before the consent gate. The count of round
+  changes starts at launch, so the first round change after opening the app never shows one —
+  reopening onto a round that ended while the app was closed doesn't greet you with an ad. (Candidates
+  1 and 2 showed one at every round change after a 3-minute launch grace; every other round is
+  clear of AdMob's "one interstitial per two user actions" guidance, and needs no timer.) Preloaded, so it appears at once or that round gets none. Non-personalized like the
   banner, so the privacy policy and store declarations are unchanged. **On iOS it waits for the
   alert to finish closing** (the modal's `onDismiss`), because iOS refuses to present an ad while
   another screen is still on top; candidate 1 used a fixed 500 ms instead and showed no ad on iOS at
   all. For Pro and Club no ad is requested either, not only not shown, and a showing that fails keeps
   the next round due one.
+
+- Mobile: **a "go ad-free" offer before the first full-screen ad of each launch.** Instead of the
+  ad, the Pro paywall opens first, headed "An ad plays next", with Unlock Pro, the 14-day trial where
+  it can be started, and "Continue to ad". Continuing closes it and the ad opens once it has fully
+  closed (the same iOS reason as above, via a new `onClosed` on the shared sheet); buying Pro or
+  starting the trial there means no ad at all. Offered only when an ad is actually loaded, so
+  "Continue to ad" always leads to one, and only once per launch, because every extra tap here is
+  one a host makes mid-game. A round that runs out while the offer is open closes it and the round-end alert
+  takes over (on iOS it could not present over the sheet at all, and the level was left paused
+  with no alert); that ad is skipped and the next round change shows it.
 
 ### Changed
 
