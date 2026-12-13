@@ -13,7 +13,12 @@ import { SystemBars } from "react-native-edge-to-edge";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { formatTime, SITE_URL, SHARE_MESSAGE } from "@poker/core";
+import {
+  formatTime,
+  nextBlindIndex,
+  SITE_URL,
+  SHARE_MESSAGE,
+} from "@poker/core";
 import { useBlinds } from "@/src/contexts/BlindsContext";
 import { useTimer } from "@/src/contexts/TimerContext";
 import { isTabletWidth } from "@/src/theme";
@@ -73,8 +78,21 @@ export default function PokerTimer() {
     handleNextBlinds,
   } = useTimer();
 
-  const { withRoundChangeAd, onAlertClosed, adFreeOffer, alertBlocked } =
-    useRoundChangeInterstitial({ alertShowing: showTimerAlert });
+  const {
+    withRoundChangeAd,
+    freshRoundStarted,
+    onAlertClosed,
+    adFreeOffer,
+    alertBlocked,
+  } = useRoundChangeInterstitial({ alertShowing: showTimerAlert });
+
+  const handleStartPause = () => {
+    // A full, paused clock is a new round rather than a resumed one.
+    if (paused && timeLeft === timerDuration) {
+      freshRoundStarted(currentBlindIndex);
+    }
+    togglePause();
+  };
 
   const { revealed, reportContentSettled } = useAppReady();
   const promptToRecordGame = useEndOfGamePrompt();
@@ -327,7 +345,7 @@ export default function PokerTimer() {
                         : "#F59E0B",
                     },
                   ]}
-                  onPress={togglePause}
+                  onPress={handleStartPause}
                 >
                   <Ionicons
                     name={paused ? "play" : "pause"}
@@ -430,8 +448,11 @@ export default function PokerTimer() {
         currentLevel={currentBlindIndex + 1}
         nextBlindLevel={nextBlindLevel}
         missedRounds={missedRounds}
-        onDismiss={withRoundChangeAd(dismissTimerAlert)}
-        onNextBlinds={withRoundChangeAd(handleNextBlinds)}
+        onDismiss={withRoundChangeAd(dismissTimerAlert, null)}
+        onNextBlinds={withRoundChangeAd(
+          handleNextBlinds,
+          nextBlindIndex(currentBlindIndex, blindLevels),
+        )}
         onClosed={onAlertClosed}
       />
 

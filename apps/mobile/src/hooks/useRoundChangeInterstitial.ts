@@ -6,6 +6,8 @@ import { usePremium } from "@/src/contexts/PremiumContext";
 import { useAdsConsent } from "@/src/hooks/useAdsConsent";
 import {
   onRoundChanged,
+  onRoundRanOut,
+  onRoundStarted,
   preloadInterstitial,
   showOfferedAd,
 } from "@/src/services/interstitial";
@@ -21,6 +23,9 @@ const ANDROID_AFTER_TAP_MS = 500;
  * `withRoundChangeAd`: the button's own action runs first and unchanged (so
  * "next round" starts the clock before any ad), then an ad may follow over it.
  * Whether one does is `shouldShowInterstitial` in @poker/core.
+ *
+ * **Rounds ended by hand count too**, through `freshRoundStarted`, but never
+ * show an ad themselves (`wasRoundSkipped` in @poker/core).
  *
  * **On iOS the ad waits for `onAlertClosed`**, which the alert calls from its
  * modal's `onDismiss`. iOS can only present one view controller at a time, and
@@ -84,20 +89,31 @@ export function useRoundChangeInterstitial({
     setOfferVisible(true);
   };
 
-  const withRoundChangeAd = (action: () => void | Promise<void>) => () => {
-    void action();
-    if (Platform.OS === "ios") {
-      pendingRoundChange.current = true;
-      return;
-    }
-    setTimeout(roundChanged, ANDROID_AFTER_TAP_MS);
-  };
+  /**
+   * `nextRoundLevel`: the level of the round this button starts, or null if it
+   * leaves the clock paused.
+   */
+  const withRoundChangeAd =
+    (action: () => void | Promise<void>, nextRoundLevel: number | null) =>
+    () => {
+      void action();
+      onRoundRanOut(nextRoundLevel);
+      if (Platform.OS === "ios") {
+        pendingRoundChange.current = true;
+        return;
+      }
+      setTimeout(roundChanged, ANDROID_AFTER_TAP_MS);
+    };
 
   const onAlertClosed = () => {
     if (!pendingRoundChange.current) return;
     pendingRoundChange.current = false;
     roundChanged();
   };
+
+  /** Call when the host starts a full clock from the timer screen. */
+  const freshRoundStarted = (level: number) =>
+    onRoundStarted(level, { isPremium, consentResolved });
 
   const adFreeOffer = {
     visible: offerVisible,
@@ -121,5 +137,11 @@ export function useRoundChangeInterstitial({
   /** Pass to the alert as `visible={showTimerAlert && !alertBlocked}`. */
   const alertBlocked = offerVisible || offerClosing;
 
-  return { withRoundChangeAd, onAlertClosed, adFreeOffer, alertBlocked };
+  return {
+    withRoundChangeAd,
+    freshRoundStarted,
+    onAlertClosed,
+    adFreeOffer,
+    alertBlocked,
+  };
 }

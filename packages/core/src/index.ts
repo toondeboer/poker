@@ -163,6 +163,7 @@ export {
   INTERSTITIAL_EVERY_N_ROUNDS,
   shouldOfferAdFreeFirst,
   shouldShowInterstitial,
+  wasRoundSkipped,
 } from "./monetization/interstitialPolicy";
 export type { InterstitialPolicyInput } from "./monetization/interstitialPolicy";
 export {
