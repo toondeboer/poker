@@ -509,9 +509,19 @@ not open. Not an awkward state: a broken one, sold deliberately. It is enforced 
 checkbox away from shipping exactly that. The reverse does not hold: Pro has never included
 hosting.
 
-**Priced at the bottom of the category — decided.** **€2.99 a month or €19.99 a year**, matching
-Pro's €2.99 exactly on the monthly — see _What a lapsed subscriber keeps_ below, where that parity
-does real work. The reasoning is worth keeping, because the market medians argue for four times that
+**Pro goes to €6.99; Club stays where it is — decided 2026-12-13.** The owner changes it in both
+store consoles when 1.2.2 goes live; until then Pro is still €2.99. The app reads the price from the
+store, so no build is involved, and existing buyers keep Pro.
+
+- **Why:** the comparable one-time unlocks are mostly $4.99 to $9.99 (list below), and 1.2.2's
+  full-screen ads make "no ads" worth more than it was.
+- **What it needs:** €6.99 earns more than €2.99 as long as at least 43% of buyers stay. At about one
+  sale a week that cannot be measured quickly, so judge it over months, not weeks.
+- **What it gives up:** the parity with the Club monthly. See _One month of Club is a permanent Pro_
+  below.
+
+**Club is priced at the bottom of the category — decided.** **€2.99 a month or €19.99 a year**. The
+monthly was set to match Pro's original €2.99. The reasoning is worth keeping, because the market medians argue for four times that
 and they are wrong for this app:
 
 - Every serious poker-timer competitor is **one-time**, between $2.99 and $7.99 — NextBlind $7.99,
@@ -612,12 +622,18 @@ from RevenueCat's `periodType`). During a trial Pro is unlocked because Club is 
 cancelled before its first charge leaves nothing behind. The paywall line says "once you've paid for
 Club" for the same reason.
 
-**One month of Club is a permanent Pro — and at parity that costs nothing.** Pro is €2.99, and so is
-the Club monthly, so subscribing-and-cancelling costs exactly what buying Pro costs and the
-arbitrage disappears by construction: no receipt logic, no minimum-months rule.
+**One month of Club is a permanent Pro — and once Pro is €6.99, that is the cheaper way to get it.**
+While both were €2.99, subscribing-and-cancelling cost exactly what buying Pro cost. From €6.99 it
+saves €4, and the Club card says so itself ("once you've paid for Club, Pro stays unlocked even if
+you cancel"). **Accepted on 2026-12-13**: somebody who does it still pays the €2.99 that Pro used to
+cost, and may stay subscribed. If one-month Club subscriptions start replacing Pro sales, the options
+are raising the Club monthly or changing what a lapsed subscriber keeps, for new subscribers only.
+
+- ⬜ **The comments in `Paywall.tsx` and `revenueCatProvider.ts` still give the old parity
+  reasoning.** Update them with the next mobile change; nothing on screen depends on them.
 
 **The annual is where the thinking should go instead.** €2.99/month is €35.88 a year against a
-€2.99 app — a 12× ratio, and a lot to ask of this audience. €19.99/year is the realistic seller;
+€6.99 app — a 5× ratio, and still a lot to ask of this audience. €19.99/year is the realistic seller;
 treat the monthly as the trial rather than the plan.
 
 Guests are unaffected either way. They never paid.
