@@ -4,6 +4,7 @@ import {
   INTERSTITIAL_EVERY_N_ROUNDS,
   shouldOfferAdFreeFirst,
   shouldShowInterstitial,
+  wasRoundSkipped,
   type InterstitialPolicyInput,
 } from "./interstitialPolicy";
 
@@ -49,6 +50,31 @@ describe("shouldShowInterstitial", () => {
     expect(
       shouldShowInterstitial({ ...eligible, consentResolved: false }),
     ).toBe(false);
+  });
+});
+
+describe("wasRoundSkipped", () => {
+  it("is a skip when a fresh round starts at a higher level", () => {
+    expect(wasRoundSkipped({ lastRoundLevel: 2, startingLevel: 3 })).toBe(true);
+    expect(wasRoundSkipped({ lastRoundLevel: 2, startingLevel: 5 })).toBe(true);
+  });
+
+  it("is not a skip to re-clock the same level", () => {
+    expect(wasRoundSkipped({ lastRoundLevel: 2, startingLevel: 2 })).toBe(
+      false,
+    );
+  });
+
+  it("is not a skip to go back down, as a new game does", () => {
+    expect(wasRoundSkipped({ lastRoundLevel: 8, startingLevel: 0 })).toBe(
+      false,
+    );
+  });
+
+  it("is not a skip after a round that ran out, or the first since launch", () => {
+    expect(wasRoundSkipped({ lastRoundLevel: null, startingLevel: 4 })).toBe(
+      false,
+    );
   });
 });
 

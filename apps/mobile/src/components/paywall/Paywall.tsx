@@ -67,11 +67,10 @@ const PRO_FEATURES = [
  * reading of a subscription is that everything it unlocks stops when it stops,
  * which is the opposite of what happens.
  *
- * **Saying so costs nothing, and that is a pricing decision rather than a kind
- * one.** One month of Club is a permanent Pro, so advertising it invites
- * subscribe-and-cancel — except Pro and the Club monthly are deliberately the
- * same price, so that route costs exactly what buying Pro costs and there is no
- * arbitrage to invite. `ROADMAP.md` carries that reasoning next to the prices.
+ * **Saying so is a pricing decision rather than a kind one.** One month of Club
+ * is a permanent Pro, so advertising it invites subscribe-and-cancel. That was
+ * free while both cost €2.99; once Pro is €6.99 it is the cheaper route, and
+ * that is accepted. `ROADMAP.md` carries the reasoning next to the prices.
  *
  * **Worded "stays unlocked even if you cancel", never "Pro for life"** — the
  * second reads as a lifetime-licence claim, which is a different promise and a

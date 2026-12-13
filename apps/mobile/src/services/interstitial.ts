@@ -4,6 +4,7 @@ import {
   shouldOfferAdFreeFirst,
   shouldShowAds,
   shouldShowInterstitial,
+  wasRoundSkipped,
   type AdPolicyInput,
 } from "@poker/core";
 import { INTERSTITIAL_AD_UNIT_ID } from "@/src/services/ads";
@@ -26,6 +27,12 @@ import { INTERSTITIAL_AD_UNIT_ID } from "@/src/services/ads";
 // ad-free (see `INTERSTITIAL_EVERY_N_ROUNDS`).
 let roundsSinceLastAd = 0;
 let offersMadeThisLaunch = 0;
+/**
+ * The level the round now on the clock started at, or null when the last one
+ * ran out or none has started since launch. See `wasRoundSkipped`. Module scope
+ * like the counts, so leaving the timer screen mid-round doesn't lose it.
+ */
+let lastRoundLevel: number | null = null;
 /**
  * The count an ad was shown against, held until the SDK says it opened. A
  * failed presentation does not reject `show()` (it resolves as soon as the
@@ -104,6 +111,26 @@ export function onRoundChanged(adPolicy: AdPolicyInput): RoundChangeOutcome {
   }
   show(current);
   return "ad";
+}
+
+/**
+ * Call when the host answers the end-of-round alert. `nextRoundLevel` is the
+ * level of the round that starts right away, or null if the clock stays paused.
+ */
+export function onRoundRanOut(nextRoundLevel: number | null) {
+  lastRoundLevel = nextRoundLevel;
+}
+
+/**
+ * Call when the host starts a fresh round (a full clock) from the timer screen.
+ * If the round before it was skipped, that counts as a round change. No ad is
+ * shown here; it only brings the next one closer.
+ */
+export function onRoundStarted(level: number, adPolicy: AdPolicyInput) {
+  const skipped = wasRoundSkipped({ lastRoundLevel, startingLevel: level });
+  lastRoundLevel = level;
+  if (!skipped || !shouldShowAds(adPolicy)) return;
+  roundsSinceLastAd += 1;
 }
 
 /**

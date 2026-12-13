@@ -143,7 +143,7 @@ export function configurePurchases() {
  * free one-time product to buy. So clearing the app's data or reinstalling
  * offers the trial again. Accepted knowingly; the alternative is a server-side
  * record keyed on a device id, which is more data collected to stop somebody
- * getting a second fortnight of a €2.99 app.
+ * getting a second fortnight of a one-time purchase.
  */
 const ANDROID_TRIAL_STARTED_AT = "pro_trial_started_at";
 
@@ -252,8 +252,8 @@ async function getClubPackages(): Promise<
    * bigger number that used to need explaining away.
    *
    * The monthly is the trial, which is what `ROADMAP.md` concluded from the
-   * prices — €2.99 a month is €35.88 against a €2.99 app, and one month of Club
-   * already grants Pro permanently.
+   * prices — €2.99 a month is €35.88 a year, against an app that is paid for once,
+   * and one month of Club already grants Pro permanently.
    */
   return found.sort((a, b) => (a.period === "annual" ? -1 : 1));
 }

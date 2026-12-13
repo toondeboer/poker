@@ -23,7 +23,9 @@ import { shouldShowAds, type AdPolicyInput } from "./adPolicy";
  * closed would not put an ad on almost the first thing the user touches, which
  * is close to the "app load" placement AdMob forbids. The first round change
  * after launch can never reach the threshold, so it can never show one, and
- * there is no clock to wait out when testing.
+ * there is no clock to wait out when testing. (Skipped rounds count too, but
+ * a skip always starts a full clock, so an ad that follows one is still a whole
+ * round away from the launch.)
  */
 export const INTERSTITIAL_EVERY_N_ROUNDS = 2;
 
@@ -38,7 +40,8 @@ export const AD_FREE_OFFERS_PER_LAUNCH = 1;
 export type InterstitialPolicyInput = AdPolicyInput & {
   /**
    * Round changes since the last interstitial (or since launch, if none has
-   * shown), counting the one happening now.
+   * shown), counting the one happening now and any skipped rounds
+   * (`wasRoundSkipped`).
    */
   roundsSinceLastAd: number;
 };
@@ -49,6 +52,36 @@ export function shouldShowInterstitial({
 }: InterstitialPolicyInput): boolean {
   if (!shouldShowAds(adPolicy)) return false;
   return roundsSinceLastAd >= INTERSTITIAL_EVERY_N_ROUNDS;
+}
+
+/**
+ * Whether starting a fresh round means the previous one was skipped: ended by
+ * hand (Next, Reset, Start) instead of running out.
+ *
+ * Such a round never reaches the round-end alert, which is the only place ads
+ * are counted and shown, so a host ending rounds this way put ads off for as
+ * long as they kept doing it. A skipped round now counts as a round change.
+ * **It never shows an ad itself**: nothing ended on screen, the host is setting
+ * the table up, and the ad would cover the clock they just started. The next
+ * round that runs out shows it.
+ *
+ * Judged from the two levels rather than from which buttons were tapped, so the
+ * order of Next and Reset doesn't matter, and neither does correcting a level:
+ * Next then Previous ends where it began. Reset on its own re-clocks the same
+ * level, and a lower level is a new game, so neither is a skip.
+ */
+export function wasRoundSkipped({
+  lastRoundLevel,
+  startingLevel,
+}: {
+  /**
+   * The level the last round started at, or null if that round ran out, or if
+   * no round has started since launch.
+   */
+  lastRoundLevel: number | null;
+  startingLevel: number;
+}): boolean {
+  return lastRoundLevel !== null && startingLevel > lastRoundLevel;
 }
 
 /**
