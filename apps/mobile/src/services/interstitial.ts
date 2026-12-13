@@ -29,8 +29,9 @@ let roundsSinceLastAd = 0;
 let offersMadeThisLaunch = 0;
 /**
  * The level the round now on the clock started at, or null when the last one
- * ran out or none has started since launch. See `wasRoundSkipped`. Module scope
- * like the counts, so leaving the timer screen mid-round doesn't lose it.
+ * has been counted or none has started since launch. See `wasRoundSkipped`.
+ * Module scope like the counts, so leaving the timer screen mid-round doesn't
+ * lose it.
  */
 let lastRoundLevel: number | null = null;
 /**
@@ -94,6 +95,11 @@ export function onRoundChanged(adPolicy: AdPolicyInput): RoundChangeOutcome {
   // without a consent decision, fetching ads nobody would ever see.
   if (!shouldShowAds(adPolicy)) return "none";
   roundsSinceLastAd += 1;
+  return showIfDue(adPolicy);
+}
+
+/** Shows the ad if one is due and loaded, or asks for the offer first. */
+function showIfDue(adPolicy: AdPolicyInput): RoundChangeOutcome {
   const current = getAd();
   if (!current.loaded) {
     // An earlier load failed, or this one is still in flight: try again so the
@@ -122,12 +128,34 @@ export function onRoundRanOut(nextRoundLevel: number | null) {
 }
 
 /**
+ * Call when the host resets a round that had begun. If they had moved on to a
+ * higher level, they skipped the rest of it: that counts as a round change, and
+ * may show an ad just like the alert does.
+ *
+ * An ad already due shows here too, whether or not this round was skipped.
+ * Rounds skipped in the other order (Reset, then Next) are only counted at the
+ * Start, so without this that order would still avoid every ad.
+ */
+export function onRoundReset(
+  level: number,
+  adPolicy: AdPolicyInput,
+): RoundChangeOutcome {
+  const skipped = wasRoundSkipped({ lastRoundLevel, level });
+  // Counted now, so the Start that follows must not count it again.
+  if (skipped) lastRoundLevel = null;
+  if (!shouldShowAds(adPolicy)) return "none";
+  if (skipped) roundsSinceLastAd += 1;
+  return showIfDue(adPolicy);
+}
+
+/**
  * Call when the host starts a fresh round (a full clock) from the timer screen.
- * If the round before it was skipped, that counts as a round change. No ad is
- * shown here; it only brings the next one closer.
+ * Catches a round skipped by resetting first and moving up afterwards. No ad is
+ * shown here, over a clock that just started; it only brings the next one
+ * closer.
  */
 export function onRoundStarted(level: number, adPolicy: AdPolicyInput) {
-  const skipped = wasRoundSkipped({ lastRoundLevel, startingLevel: level });
+  const skipped = wasRoundSkipped({ lastRoundLevel, level });
   lastRoundLevel = level;
   if (!skipped || !shouldShowAds(adPolicy)) return;
   roundsSinceLastAd += 1;

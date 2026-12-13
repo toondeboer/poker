@@ -7,7 +7,9 @@ import { useAdsConsent } from "@/src/hooks/useAdsConsent";
 import {
   onRoundChanged,
   onRoundRanOut,
+  onRoundReset,
   onRoundStarted,
+  type RoundChangeOutcome,
   preloadInterstitial,
   showOfferedAd,
 } from "@/src/services/interstitial";
@@ -24,8 +26,9 @@ const ANDROID_AFTER_TAP_MS = 500;
  * "next round" starts the clock before any ad), then an ad may follow over it.
  * Whether one does is `shouldShowInterstitial` in @poker/core.
  *
- * **Rounds ended by hand count too**, through `freshRoundStarted`, but never
- * show an ad themselves (`wasRoundSkipped` in @poker/core).
+ * **Rounds ended by hand count too.** Resetting after moving up a level
+ * (`roundReset`) can show an ad the same way; `freshRoundStarted` only counts.
+ * See `wasRoundSkipped` in @poker/core.
  *
  * **On iOS the ad waits for `onAlertClosed`**, which the alert calls from its
  * modal's `onDismiss`. iOS can only present one view controller at a time, and
@@ -83,11 +86,22 @@ export function useRoundChangeInterstitial({
     setAdBehindOffer(false);
   }
 
-  const roundChanged = () => {
-    if (onRoundChanged({ isPremium, consentResolved }) !== "offer") return;
+  const offerIfAsked = (outcome: RoundChangeOutcome) => {
+    if (outcome !== "offer") return;
     setAdBehindOffer(true);
     setOfferVisible(true);
   };
+
+  const roundChanged = () =>
+    offerIfAsked(onRoundChanged({ isPremium, consentResolved }));
+
+  /**
+   * Call when the host resets a round that had begun. Unlike the alert's
+   * buttons there is no modal to wait for, so an ad opens straight away, before
+   * the host's next tap can land on it.
+   */
+  const roundReset = (level: number) =>
+    offerIfAsked(onRoundReset(level, { isPremium, consentResolved }));
 
   /**
    * `nextRoundLevel`: the level of the round this button starts, or null if it
@@ -139,6 +153,7 @@ export function useRoundChangeInterstitial({
 
   return {
     withRoundChangeAd,
+    roundReset,
     freshRoundStarted,
     onAlertClosed,
     adFreeOffer,

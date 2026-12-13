@@ -54,27 +54,21 @@ describe("shouldShowInterstitial", () => {
 });
 
 describe("wasRoundSkipped", () => {
-  it("is a skip when a fresh round starts at a higher level", () => {
-    expect(wasRoundSkipped({ lastRoundLevel: 2, startingLevel: 3 })).toBe(true);
-    expect(wasRoundSkipped({ lastRoundLevel: 2, startingLevel: 5 })).toBe(true);
+  it("is a skip when the level is higher than the round started at", () => {
+    expect(wasRoundSkipped({ lastRoundLevel: 2, level: 3 })).toBe(true);
+    expect(wasRoundSkipped({ lastRoundLevel: 2, level: 5 })).toBe(true);
   });
 
   it("is not a skip to re-clock the same level", () => {
-    expect(wasRoundSkipped({ lastRoundLevel: 2, startingLevel: 2 })).toBe(
-      false,
-    );
+    expect(wasRoundSkipped({ lastRoundLevel: 2, level: 2 })).toBe(false);
   });
 
   it("is not a skip to go back down, as a new game does", () => {
-    expect(wasRoundSkipped({ lastRoundLevel: 8, startingLevel: 0 })).toBe(
-      false,
-    );
+    expect(wasRoundSkipped({ lastRoundLevel: 8, level: 0 })).toBe(false);
   });
 
-  it("is not a skip after a round that ran out, or the first since launch", () => {
-    expect(wasRoundSkipped({ lastRoundLevel: null, startingLevel: 4 })).toBe(
-      false,
-    );
+  it("is not a skip when the round was already counted, or none has started", () => {
+    expect(wasRoundSkipped({ lastRoundLevel: null, level: 4 })).toBe(false);
   });
 });
 
