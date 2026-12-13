@@ -422,8 +422,8 @@ that sentence, and that sentence wins.
 ### App Store Connect — Auto-Renewable Subscription → `club_monthly` **and** `club_yearly`
 
 **Created 2026-09-09.** Two subscriptions in one group, **€2.99/month and €19.99/year** — the
-monthly matching Pro's €2.99 exactly, which is what closes the subscribe-and-cancel arbitrage. See
-the monetization section of `ROADMAP.md`.
+monthly was set to match Pro's €2.99. Pro goes to €6.99 when 1.2.2 is live and Club does not follow;
+see the monetization section of `ROADMAP.md`.
 
 **Apple's fields here are short: display name 30 characters, description 45.** These fit:
 
@@ -465,8 +465,8 @@ Google enforce one at a time and handle the monthly↔annual switch properly.
 what you type and rounds to a tidy ending, so €2.99 entered shows a Dutch buyer €3.59. To land on
 the same customer-facing price as Apple, enter **2.47** (→ €2.99) and **16.52** (→ €19.99), then
 _read the displayed price back_ and nudge it, because the rounding is not fully predictable. Pro is
-already priced this way — €2.47 entered, €2.99 shown — so this matches what is live rather than
-introducing a second convention.
+priced the same way: €2.47 entered for €2.99 shown, and about **5.78** for the €6.99 it moves to
+once 1.2.2 is live.
 
 ⚠️ **Base plans start inactive.** An inactive one cannot be bought and RevenueCat will not see it.
 
