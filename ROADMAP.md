@@ -629,9 +629,6 @@ you cancel"). **Accepted on 2026-12-13**: somebody who does it still pays the �
 cost, and may stay subscribed. If one-month Club subscriptions start replacing Pro sales, the options
 are raising the Club monthly or changing what a lapsed subscriber keeps, for new subscribers only.
 
-- ⬜ **The comments in `Paywall.tsx` and `revenueCatProvider.ts` still give the old parity
-  reasoning.** Update them with the next mobile change; nothing on screen depends on them.
-
 **The annual is where the thinking should go instead.** €2.99/month is €35.88 a year against a
 €6.99 app — a 5× ratio, and still a lot to ask of this audience. €19.99/year is the realistic seller;
 treat the monthly as the trial rather than the plan.
