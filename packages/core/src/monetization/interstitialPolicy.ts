@@ -4,7 +4,7 @@ import { shouldShowAds, type AdPolicyInput } from "./adPolicy";
  * When a full-screen (interstitial) ad may appear.
  *
  * **Only at a round change** — the moment the user answers the end-of-round
- * alert. That is a "logical break in between levels", which is the placement
+ * alert, or resets the clock to skip the rest of a round (`wasRoundSkipped`). That is a "logical break in between levels", which is the placement
  * AdMob's interstitial policy describes, and it is triggered by the user's own
  * tap rather than appearing unexpectedly. The next round starts as usual and
  * the ad is shown over it; the clock keeps correct time underneath, because it
@@ -24,8 +24,7 @@ import { shouldShowAds, type AdPolicyInput } from "./adPolicy";
  * is close to the "app load" placement AdMob forbids. The first round change
  * after launch can never reach the threshold, so it can never show one, and
  * there is no clock to wait out when testing. (Skipped rounds count too, but
- * a skip always starts a full clock, so an ad that follows one is still a whole
- * round away from the launch.)
+ * reaching two of them takes starting, skipping and resetting by hand twice.)
  */
 export const INTERSTITIAL_EVERY_N_ROUNDS = 2;
 
@@ -55,33 +54,40 @@ export function shouldShowInterstitial({
 }
 
 /**
- * Whether starting a fresh round means the previous one was skipped: ended by
- * hand (Next, Reset, Start) instead of running out.
+ * Whether the last round was skipped: ended by hand at a higher level than it
+ * started at, instead of running out. Asked when the host resets a round that
+ * had begun, and again when a fresh one starts.
  *
- * Such a round never reaches the round-end alert, which is the only place ads
- * are counted and shown, so a host ending rounds this way put ads off for as
- * long as they kept doing it. A skipped round now counts as a round change.
- * **It never shows an ad itself**: nothing ended on screen, the host is setting
- * the table up, and the ad would cover the clock they just started. The next
- * round that runs out shows it.
+ * Such a round never reaches the round-end alert, so a host ending rounds this
+ * way put ads off for as long as they kept doing it. A skipped round counts as a
+ * round change.
  *
- * Judged from the two levels rather than from which buttons were tapped, so the
- * order of Next and Reset doesn't matter, and neither does correcting a level:
- * Next then Previous ends where it began. Reset on its own re-clocks the same
- * level, and a lower level is a new game, so neither is a skip.
+ * **The Reset is where its ad shows; Next never shows one — decided
+ * 2026-12-13.** Tapping Next to reach the level the table is at is ordinary use,
+ * and the clock runs on to the alert anyway. Resetting the clock after it is
+ * what ends the round without the alert. It is also a fair moment for an ad: the
+ * host's own tap, on a clock that has just stopped.
+ *
+ * Judged from the two levels rather than from which buttons were tapped, so
+ * correcting a level is not a skip: Next then Previous ends where it began.
+ * Reset on its own re-clocks the same level, and a lower level is a new game.
+ * Doing it in the other order (Reset, then Next, then Start) is only visible at
+ * the Start; that counts too but shows nothing over the running clock, and the
+ * next Reset or round end shows the ad.
  */
 export function wasRoundSkipped({
   lastRoundLevel,
-  startingLevel,
+  level,
 }: {
   /**
-   * The level the last round started at, or null if that round ran out, or if
-   * no round has started since launch.
+   * The level the last round started at, or null if that round has already been
+   * counted, or if no round has started since launch.
    */
   lastRoundLevel: number | null;
-  startingLevel: number;
+  /** The level showing now. */
+  level: number;
 }): boolean {
-  return lastRoundLevel !== null && startingLevel > lastRoundLevel;
+  return lastRoundLevel !== null && level > lastRoundLevel;
 }
 
 /**

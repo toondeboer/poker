@@ -80,15 +80,19 @@ export default function PokerTimer() {
 
   const {
     withRoundChangeAd,
+    roundReset,
     freshRoundStarted,
     onAlertClosed,
     adFreeOffer,
     alertBlocked,
   } = useRoundChangeInterstitial({ alertShowing: showTimerAlert });
 
+  // A full, paused clock: starting it is a new round rather than a resumed one,
+  // and resetting it ends nothing.
+  const clockIsFresh = paused && timeLeft === timerDuration;
+
   const handleStartPause = () => {
-    // A full, paused clock is a new round rather than a resumed one.
-    if (paused && timeLeft === timerDuration) {
+    if (clockIsFresh) {
       freshRoundStarted(currentBlindIndex);
     }
     togglePause();
@@ -103,6 +107,8 @@ export default function PokerTimer() {
   const handleReset = () => {
     const blindsProgressed = currentBlindIndex > 0;
     resetTimer();
+    if (!clockIsFresh) roundReset(currentBlindIndex);
+    // Never on top of an ad: this prompt is Pro only, and Pro has no ads.
     promptToRecordGame(blindsProgressed);
   };
   const convergedRef = useRef(false);

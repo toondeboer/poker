@@ -43,12 +43,13 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   takes over (on iOS it could not present over the sheet at all, and the level was left paused
   with no alert); that ad is skipped and the next round change shows it.
 
-- Mobile: **rounds ended by hand count towards the next full-screen ad.** Ending a round with Next,
-  Reset and Start never reaches the round-end alert, so it counted as no round change at all and
-  could put ads off indefinitely. Starting a full clock at a higher level than the last round now
-  counts as one (`wasRoundSkipped` in `@poker/core`). No ad shows at that moment; the next round that
-  runs out shows it. Next on its own, Reset on its own, and correcting a level with Previous count
-  for nothing.
+- Mobile: **skipping a round counts towards the full-screen ads, and Reset can show one.** Moving up a
+  level with Next and then resetting the clock ends a round without the round-end alert, so it counted
+  as no round change at all and could put ads off indefinitely. That Reset now counts like the alert
+  does: every second round change shows the ad (the first one of a launch after the ad-free offer).
+  Next never shows an ad, and neither do Reset on its own or a level corrected with Previous, unless
+  an ad was already due. Doing it in the other order (Reset, Next, Start) counts as well, and the ad
+  comes at the next Reset or round end. The rule is `wasRoundSkipped` in `@poker/core`.
 
 ### Changed
 
