@@ -101,15 +101,17 @@ export default function PokerTimer() {
   const { revealed, reportContentSettled } = useAppReady();
   const promptToRecordGame = useEndOfGamePrompt();
 
-  // Read the level *before* resetting. Reset only clears the round timer, so
-  // this happens to survive it — but relying on that would make the prompt
-  // depend on a detail of the timer that has nothing to do with it.
   const handleReset = () => {
-    const blindsProgressed = currentBlindIndex > 0;
     resetTimer();
     if (!clockIsFresh) roundReset(currentBlindIndex);
     // Never on top of an ad: this prompt is Pro only, and Pro has no ads.
-    promptToRecordGame(blindsProgressed);
+    promptToRecordGame("reset");
+  };
+
+  const handlePrevious = () => {
+    // Back to level 1: asked first, because arriving there starts a new game.
+    if (currentBlindIndex === 1) promptToRecordGame("startedOver");
+    decreaseBlinds();
   };
   const convergedRef = useRef(false);
   const [scale, setScale] = useState(() => lastConvergedScale ?? 1);
@@ -310,22 +312,24 @@ export default function PokerTimer() {
                 </View>
               </View>
 
-              {/* Next Blinds Preview */}
-              {nextBlindLevel && (
-                <View
+              {/* Next Blinds Preview. Also there on the last level, with the same
+                  two lines: without it the card got shorter, and the whole
+                  screen re-centred and rescaled around the gap. */}
+              <View
+                style={[
+                  styles.nextBlindsCard,
+                  { padding: g(16), marginBottom: g(24) },
+                ]}
+              >
+                <Text
                   style={[
-                    styles.nextBlindsCard,
-                    { padding: g(16), marginBottom: g(24) },
+                    styles.nextBlindsTitle,
+                    { fontSize: s(14), marginBottom: g(8) },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.nextBlindsTitle,
-                      { fontSize: s(14), marginBottom: g(8) },
-                    ]}
-                  >
-                    Next Level
-                  </Text>
+                  {nextBlindLevel ? "Next Level" : "Last Level"}
+                </Text>
+                {nextBlindLevel ? (
                   <View style={styles.nextBlindsRow}>
                     <Text style={[styles.nextBlindsText, { fontSize: s(14) }]}>
                       SB: {nextBlindLevel.small}
@@ -334,8 +338,19 @@ export default function PokerTimer() {
                       BB: {nextBlindLevel.big}
                     </Text>
                   </View>
-                </View>
-              )}
+                ) : (
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.nextBlindsText,
+                      styles.lastLevelText,
+                      { fontSize: s(14) },
+                    ]}
+                  >
+                    The blinds stay here
+                  </Text>
+                )}
+              </View>
 
               {/* Timer Controls */}
               <View style={[styles.timerControls, { marginBottom: g(24) }]}>
@@ -387,7 +402,7 @@ export default function PokerTimer() {
                     { paddingVertical: s(12) },
                     currentBlindIndex === 0 && styles.disabledButton,
                   ]}
-                  onPress={decreaseBlinds}
+                  onPress={handlePrevious}
                   disabled={currentBlindIndex === 0}
                 >
                   <Ionicons name="chevron-down" size={s(20)} color="white" />
@@ -582,6 +597,9 @@ const styles = StyleSheet.create({
   nextBlindsText: {
     fontSize: 14,
     color: "#2563EB",
+  },
+  lastLevelText: {
+    textAlign: "center",
   },
 
   // Timer Controls

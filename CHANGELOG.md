@@ -66,6 +66,17 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ### Fixed
 
+- Mobile: **"Record this game?" is asked once per game, not at every Reset.** Any Reset above level 1
+  used to ask, so a host who had just started a new game was asked again and again. It now asks once,
+  at whichever comes first: a Reset from level 3 up, or going back to level 1 (with Previous, or by
+  jumping there in the blind editor) after a game that got that far. It asks again only after the
+  blinds have been back at level 1, and not about a game whose result was already saved. The rule is
+  `endOfGame` in `@poker/core`.
+
+- Mobile: **the timer no longer jumps at the last blind level.** The "Next Level" card disappeared
+  there, so everything around it moved and changed size. It now stays, reading "Last Level — The
+  blinds stay here".
+
 - Mobile: **the round-end alert no longer says the app "was closed" when it wasn't.** When more
   than a round's worth of time has passed, it now says the level ran out "while the timer wasn't on
   screen". A full-screen ad left open for a whole round counts as the app being away on Android

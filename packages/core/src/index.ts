@@ -324,6 +324,13 @@ export type {
 } from "./leaderboard/gameResult";
 export { computeStandings } from "./leaderboard/standings";
 export {
+  gameHandled,
+  newGame,
+  shouldAskToRecordGame,
+  trackGameLevel,
+} from "./leaderboard/endOfGame";
+export type { GameProgress } from "./leaderboard/endOfGame";
+export {
   MAX_GROUPS,
   EMPTY_LEADERBOARD,
   createGroup,

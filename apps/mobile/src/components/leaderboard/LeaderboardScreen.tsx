@@ -27,6 +27,7 @@ import { useBlinds } from "@/src/contexts/BlindsContext";
 import { accountsAreReal, useAuth } from "@/src/contexts/AuthContext";
 import { useFeatures } from "@/src/contexts/FeaturesContext";
 import { useKeyboardFocusScroll } from "@/src/hooks/useKeyboardFocusScroll";
+import { noteGameRecorded } from "@/src/services/gameProgress";
 import {
   colors,
   isTabletWidth,
@@ -109,6 +110,8 @@ export function LeaderboardScreen() {
   const [resetBlindsOnSave, setResetBlindsOnSave] = useState(record === "1");
   const recordFromSheet: typeof recordResult = (params) => {
     const saved = recordResult(params);
+    // Don't ask to record a game that has just been recorded.
+    if (saved) noteGameRecorded();
     if (saved && resetBlindsOnSave) {
       selectBlind(0);
       setResetBlindsOnSave(false);
