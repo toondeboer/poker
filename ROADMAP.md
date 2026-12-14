@@ -26,9 +26,8 @@ staff). Ours has not: `AppDelegate.swift` creates the window itself, and `Info.p
 `UIApplicationSceneManifest`.
 
 - **The route is Expo SDK 56 → 58**, which is
-  [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Not yet
-  checked: whether every native module we use supports it, and whether to stop at SDK 57 on the way.
-  SDK 57 has an `ios.enableSceneSupport` option; nothing found says SDK 56 does.
+  [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Every native
+  package we use has a version that fits; see "What SDK 58 needs from us" below.
 - **The scene changes are ours to make by hand**, because `apps/mobile/ios` is committed. Expo's
   prebuild now generates a `SceneDelegate.swift` and the `Info.plist` entry, and moves creating the
   window out of `AppDelegate.swift`. App delegate callbacks are delivered differently too, which
@@ -45,6 +44,50 @@ staff). Ours has not: `AppDelegate.swift` creates the window itself, and `Info.p
 **Local iOS builds may be fixable sooner.** The `expo-modules-jsi` compile error described in
 `CLAUDE.md` is fixed upstream in 56.0.13 (2026-08-28), within SDK 56. Untried here, and it does not
 solve the launch problem above.
+
+### What SDK 58 needs from us — checked 2026-12-14
+
+Read from the published packages, changelogs and migration guides. **Nothing has been built yet.**
+Versions are the ones current that day.
+
+- **RevenueCat 10.4.4 → 11.1.1, not 12.** Version 12 drops CocoaPods, which our iOS build uses.
+  Version 11 moves Android to Play Billing 9, so every purchase and restore row needs a rerun.
+- **AdMob 16.3.4 → 17.6.0, and this one is required.** Version 16 presents from
+  `delegate.window`, which crashed the consent form under the scene life cycle
+  ([#908](https://github.com/invertase/react-native-google-mobile-ads/issues/908)). Version 17.6.0
+  needs React Native 0.86 or later.
+- **`useUnsavedChangesGuard` must move to `usePreventRemove`.** Expo Router 58
+  [removes `beforeRemove`](https://docs.expo.dev/router/migrate/sdk-57-to-58/), and our listener is
+  cast with `as never`, so the typecheck cannot catch it: the "Unapplied changes" dialog would just
+  stop appearing. `usePreventRemove` is exported publicly in 58, so do the swipe-back item below in
+  the same change.
+- **The scene change**, following
+  [Expo's guide](https://github.com/expo/fyi/blob/main/ios-scene-lifecycle.md):
+  - Add `SceneDelegate.swift` to the app target (not the widget) and a `UIApplicationSceneManifest`
+    to `Info.plist`.
+  - In `AppDelegate.swift`, conform to `ExpoReactNativeFactoryProvider`, and remove the window, the
+    `startReactNative` call and the manual `RCTLinkingManager` calls. Left in, those can deliver a
+    link twice.
+- **Android:** our Gradle wrapper is 8.13 and Expo's SDK 58 template uses 9.4.1, with `compileSdk` 37. Expect build errors here. R8 is already on for our release builds.
+- **Node 22.13 or later.** CI runs Node 20 in `ci.yml` and `infra.yml`, and the root `engines` field
+  says `>=20`.
+- **React 19.2.3 → 19.3.0**, in `apps/web` and `apps/mobile` together (see `CLAUDE.md`).
+- **Never run `expo prebuild` without `--no-clean` from SDK 57 on.** It now deletes and regenerates
+  `ios` and `android` by default, and ours hold hand-written code.
+- **Expected to keep working:** `RNLiveActivity` and `RNForegroundService`, because React Native 0.88
+  still loads old-style native modules. Keep the `guardReactLifecycle` overrides: the
+  `requireNonNull` calls they guard against are still there.
+
+**The main risk is layout.** iPhone apps built with the iOS 27 SDK are resizable, and orientation
+locks may not hold. `PokerTimer.tsx` measures and rescales itself, so check it at several sizes.
+
+**CocoaPods stopped accepting new versions in early December 2026.** The iOS libraries behind the
+AdMob and RevenueCat versions above were published in time. Later updates will need Swift Package
+Manager, which can wait until after 1.2.3.
+
+**Order:** 56 → 57, check that the app works, then 58. SDK 57 is also the fallback: its
+`ios.enableSceneSupport` option may be enough to meet the deadline. It refuses to edit an
+`AppDelegate.swift` that differs from Expo's template, so make that change by hand if it does.
 
 ## Carried into 1.2.3 — still open from the 1.2.0 release review
 
