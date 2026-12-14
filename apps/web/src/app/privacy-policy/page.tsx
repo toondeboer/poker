@@ -18,7 +18,7 @@ const PrivacyPolicy: React.FC = () => {
   const appName = "Poker Blinds Buzzer";
   const companyName = "Poker Blinds Buzzer";
   const contactEmail = CONTACT_EMAIL;
-  const lastUpdated = "November 2026";
+  const lastUpdated = "December 2026";
   const sections = [
     {
       id: "information-collection",
@@ -249,7 +249,7 @@ const PrivacyPolicy: React.FC = () => {
       content: (
         <div className="space-y-3">
           <p className="text-gray-600">
-            The free version of the app shows banner ads supplied by{" "}
+            The free version of the app shows ads supplied by{" "}
             <strong>Google AdMob</strong>. Buying Pro removes them entirely.
           </p>
           <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
@@ -376,7 +376,7 @@ const PrivacyPolicy: React.FC = () => {
             <div className="bg-gray-50 p-4 rounded-lg">
               <p className="font-semibold text-gray-800">Google AdMob</p>
               <p className="text-gray-600 text-sm mt-1">
-                Serves the banner ads in the free version, requested as
+                Serves the ads in the free version, requested as
                 non-personalized. See &quot;Advertising&quot; above. Removed
                 entirely by Pro.
               </p>
