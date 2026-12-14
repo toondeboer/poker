@@ -68,7 +68,7 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   notes for both stores, the App Review note about the full-screen ads, and the steps in each console.
 
 - Roadmap: building with the iOS 27 SDK is planned as 1.2.3's main job, ahead of Apple's April 2027
-  deadline. 1.2.2 is unaffected.
+  deadline, with the package versions and code changes it needs. 1.2.2 is unaffected.
 
 ### Fixed
 
