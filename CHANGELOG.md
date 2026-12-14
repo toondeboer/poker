@@ -64,6 +64,9 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   test each change against a proposed merge; the push run tests the merged branch that becomes the
   binary.
 
+- Store listing: `STORE_LISTING.md` opens with "Submitting 1.2.2 — everything to paste": the release
+  notes for both stores, the App Review note about the full-screen ads, and the steps in each console.
+
 ### Fixed
 
 - Mobile: **"Record this game?" is asked once per game, not at every Reset.** Any Reset above level 1

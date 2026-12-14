@@ -9,41 +9,37 @@ and the ones that sit exactly on a limit say so.
 > The on-device name stays short — `app.json` `name: "Poker Timer"`. The name and subtitle below are
 > the **store-listing** ones, which are separate fields.
 
-## Submitting 1.2.1 — everything to paste
+## Submitting 1.2.2 — everything to paste
 
-**Candidate 2:** iOS **1.2.1 (35)** and Android **1.2.1 (23)**, built from `0651755`. Candidate 1
-(iOS 34, Android 22) is superseded; do not pick it.
+**Candidate 5:** iOS **1.2.2 (40)** and Android **1.2.2 (28)**, built from `0d453e9`. Candidates 1 to
+4 (iOS 36–39, Android 24–27) are superseded; do not pick them.
 
-**Only the fields below change.** Name, subtitle, keywords, promotional text, descriptions, age
-rating, App Privacy and Data Safety all stay as they are; they are recorded further down for
-reference.
+**Only the fields below change.** Name, subtitle, keywords, promotional text, descriptions,
+screenshots, age rating, App Privacy and Data Safety all stay as they are. The full-screen ads come
+from the same ad SDK as the banner and are non-personalized too, so the ad and privacy answers
+already cover them. **Pro stays €2.99 until 1.2.2 is live**; the price change is a separate step.
 
-### iOS — App Store Connect, on the 1.2.1 version page
+### iOS — App Store Connect, on a new 1.2.2 version page
 
-1. **Build:** select **1.2.1 (35)**.
-2. **In-App Purchases and Subscriptions:** click **+** and add **14-day Trial** (`pro_trial_14d`).
-   It is reviewed together with this version. If it is not offered, check that it still reads
-   _Ready to Submit_ on its own page.
-3. **Screenshots:** the iPhone 6.9", iPhone 6.3" and iPad 13" sets uploaded on 2026-11-15 should
-   already be there.
+1. **Create the version:** the **+** next to _iOS App_, version number `1.2.2`.
+2. **Build:** select **1.2.2 (40)**.
+3. **In-App Purchases and Subscriptions:** nothing to add. No product is new in this version.
 4. **What's New in This Version:** paste this. No emoji, on purpose (see
    [Field rules](#field-rules-what-each-store-actually-accepts)).
 
 ```
-• Try Pro free for 14 days. Everything unlocks and the ads go. Nothing is charged, nothing renews, and what you make during the trial is kept.
+• Recording a game (Pro) asks less. "Record this game?" now comes up once per game instead of at every reset, and when you save the result the blinds go back to level 1.
 
-• Club has a 14-day free trial too, on both the monthly and the annual plan. Cancel before it ends and you pay nothing.
+• The timer no longer jumps at the last blind level. It stays where it is and tells you the blinds stay here.
 
-• A simpler upgrade screen. If you only want the ads gone, the one-time purchase is the first thing you see.
+• A clearer message when a round ended while the timer was not on your screen.
 
-• Report an ad. If an ad turns up that should not be there, a link in Settings sends it to us.
-
-• Ad privacy choices. Where the law asks for it, the app asks before showing ads, and you can change your answer in Settings at any time.
+• A change to the free version: a full-screen ad now plays at every other round change. The clock keeps the right time behind it. Pro and Club have no ads.
 
 Thanks for playing — feedback always welcome.
 ```
 
-`655` chars, against a 4,000 limit.
+`564` chars, against a 4,000 limit.
 
 5. **App Review Information → Notes:** keep the paragraph about money that is already there, and
    replace the "New in this version" part below it with this:
@@ -51,44 +47,42 @@ Thanks for playing — feedback always welcome.
 ```
 New in this version:
 
-- A free 14-day trial of Pro. Settings > "Unlock Pro / Remove Ads" opens the paywall; the trial is the "Start 14-day free trial" button under "Unlock Pro". It is the free non-consumable "14-day Trial" (pro_trial_14d), submitted with this version, as Guideline 3.1.1 describes. The text above the button states the trial length, what locks again when it ends, and the price of the full unlock. Nothing is charged and nothing renews. It is only offered to an account that has bought nothing and has not had a trial.
-- A 14-day free trial on both Club subscriptions, as a standard introductory offer. The paywall shows it to eligible accounts with the price that follows and the renewal terms; "See Club" on the paywall expands it.
-- Google's consent form (UMP) before the first ad in the EEA, UK and Switzerland, and "Ad privacy choices" in Settings to change the answer. Ads stay non-personalized for everyone; there is no tracking and no App Tracking Transparency prompt.
-- "Seen an inappropriate ad? Report it" under the Pro card in Settings (Guideline 2.5.18).
+- Full-screen ads (Google AdMob interstitials) for free users, at every second round change. A round change is when the user answers the "Time's Up" alert, or resets the clock after skipping a round. An ad never opens at app launch, and each one has its own close button. Pro and Club users, including Pro trial users, never see one. To see it: set the round time to 30 seconds, then let two rounds run out and answer the alert each time.
+- Before the first full-screen ad after each launch, the Pro paywall opens with the heading "An ad plays next". "Continue to ad" closes it without buying anything. It uses the existing in-app purchases; no product is new.
+- Ads stay non-personalized for everyone; there is no tracking and no App Tracking Transparency prompt. "Seen an inappropriate ad? Report it" is still in Settings under the Pro card (Guideline 2.5.18).
+- "Record this game?" (a Pro feature) is asked once per game instead of at every reset.
 ```
 
 6. **Add for Review**, then **Submit for Review**.
 
-**If Apple rejects the 14-day Trial but not the app:** delete the first bullet ("Try Pro free for
-14 days…") from What's New before resubmitting. The app hides the offer when the product is not
-there, so the note would be the only place it exists.
-
 ### Android — Play Console
 
-1. **Test and release → Testing → Internal testing**, on release **1.2.1 (23)**: **Promote release
+1. **Publishing overview:** check that **managed publishing is on**.
+2. **Test and release → Testing → Internal testing**, on release **1.2.2 (28)**: **Promote release
    → Production**.
-2. **Release notes:** paste this.
+3. **Release notes:** paste this.
 
 ```
-🎁 Try Pro free for 14 days: everything unlocked, no ads, nothing charged.
-👥 Club has a 14-day free trial too. Cancel before it ends and you pay nothing.
-⭐ A simpler upgrade screen: the one-time purchase comes first.
-🚩 Report an ad that shouldn't be there, from Settings.
-🔒 Ad privacy choices, where the law asks for them.
+🏆 "Record this game?" (Pro) now comes up once per game, and the blinds go back to level 1 when you save.
+📌 The timer no longer jumps at the last blind level.
+💬 A clearer message when a round ended while the timer wasn't on your screen.
+📺 Free version: a full-screen ad now plays at every other round change. The clock keeps the right time behind it. Pro and Club have no ads.
 ```
 
-`325` chars, against a 500 limit. The console counts UTF-16 code units; emoji outside the
+`379` chars, against a 500 limit. The console counts UTF-16 code units; emoji outside the
 basic plane count twice, and this number already does.
 
-3. **Rollout:** 100%, or start lower and raise it.
-4. **Next → Save → Send for review.** Managed publishing holds the approved release at _Ready to
+4. **Rollout:** 100%, or start lower and raise it.
+5. **Next → Save → Send for review.** Managed publishing holds the approved release at _Ready to
    publish_; it goes live when you click **Publish** on the Publishing overview.
 
 ### After both are live
 
-Correct the date on `CHANGELOG.md`'s 1.2.1 heading to the ship date, merge the release PR into
-`main`, and tag the built commit: `git tag -a v1.2.1 0651755`. The full list is step 8 of the release
-process in `CLAUDE.md`.
+1. Correct the date on `CHANGELOG.md`'s 1.2.2 heading to the ship date, merge the release PR into
+   `main`, and tag the built commit: `git tag -a v1.2.2 0d453e9`. The full list is step 8 of the
+   release process in `CLAUDE.md`.
+2. Raise Pro to €6.99 in both consoles, with Club and the 14-day trial product left alone. On Play,
+   enter about **5.78** and read back the price it shows. Why, and why not Club: `ROADMAP.md`.
 
 ---
 
@@ -96,9 +90,9 @@ process in `CLAUDE.md`.
 
 **This release**
 
-- [Submitting 1.2.1 — everything to paste](#submitting-121--everything-to-paste)
+- [Submitting 1.2.2 — everything to paste](#submitting-122--everything-to-paste)
 
-**What is live, field by field** — unchanged in 1.2.1
+**What is live, field by field** — unchanged in 1.2.2
 
 - [At a glance — the short fields](#at-a-glance--the-short-fields)
 - [App Store Connect](#app-store-connect--every-field)
@@ -175,7 +169,7 @@ and describe features the app actually has.
 
 ### Promotional text (≤170 chars, editable anytime without review)
 
-**Live since 1.2.0, unchanged in 1.2.1.** Can be edited at any time without a new version.
+**Live since 1.2.0, unchanged in 1.2.2.** Can be edited at any time without a new version.
 
 ```
 The blinds clock for home poker night — and now it deals, too. Big readable timer, custom levels, payouts worked out, and a leaderboard for your group.
@@ -185,7 +179,7 @@ The blinds clock for home poker night — and now it deals, too. Big readable ti
 
 ### Description (≤4000 chars)
 
-**Live since 1.2.0, unchanged in 1.2.1.** `2864` chars, against a 4,000 limit:
+**Live since 1.2.0, unchanged in 1.2.2.** `2864` chars, against a 4,000 limit:
 
 ```
 The simple poker timer & tournament clock for home poker night. A big, easy-to-read blinds timer and a loud buzzer mean nobody has to squint at their phone mid-hand to know when it's time to raise. And when nobody brought a deck, it deals.
@@ -532,10 +526,10 @@ because a name would work on one platform and silently return nothing on the oth
 
 ## Submission checklist — every console step
 
-**The answers given for 1.2.0, and still the answers for 1.2.1.** Nothing in sections 1–3 needs
-re-entering for 1.2.1; they are recorded so each release can be checked against them rather than
+**The answers given for 1.2.0, and still the answers for 1.2.2.** Nothing in sections 1–3 needs
+re-entering for 1.2.2; they are recorded so each release can be checked against them rather than
 re-derived. For what to do _this_ release, see
-[Submitting 1.2.1](#submitting-121--everything-to-paste) at the top.
+[Submitting 1.2.2](#submitting-122--everything-to-paste) at the top.
 
 Derived on 2026-09-08 from the code, not copied from a PR description. Where an answer turns on
 something in the repo, the file is named so it can be re-checked.
@@ -561,7 +555,7 @@ half-answered on the existing listing — check what is there before assuming it
 | Question                    | Answer  | Effect on the tier                                                                              |
 | --------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
 | **User-Generated Content**  | **Yes** | Disclosure only. Player and board names are typed by one member and shown to the others         |
-| **Advertising**             | **Yes** | Disclosure only. AdMob banner on the free tier                                                  |
+| **Advertising**             | **Yes** | Disclosure only. AdMob banner and full-screen ads, free tier                                    |
 | **Messaging and Chat**      | **No**  | There is no way to send anybody a message                                                       |
 | **Social Media**            | **No**  | **Would force 13+.** A shared board is not a feed — no likes, comments, shares or amplification |
 | **Unrestricted Web Access** | **No**  | **Would force 16+.** No embedded browser; the only external links open the system browser       |
@@ -658,8 +652,8 @@ form.
 
 The notes field has two parts: the **money paragraph** from
 [Paste-ready review note](#paste-ready-review-note) below, which stays the same every release, and
-a **"New in this version"** part, which changes. The 1.2.1 version of the second part is in
-[Submitting 1.2.1](#submitting-121--everything-to-paste).
+a **"New in this version"** part, which changes. The 1.2.2 version of the second part is in
+[Submitting 1.2.2](#submitting-122--everything-to-paste).
 
 ## Age rating, and the review note
 
