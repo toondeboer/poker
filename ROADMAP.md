@@ -13,6 +13,39 @@ stay because code and other docs cite them.
 
 **Legend:** 🚧 in progress · 🔍 investigated, not yet fixed · 🟡 known gap, accepted · ⬜ not started · ✅ met (decision records only)
 
+## ⬜ The iOS 27 SDK, for 1.2.3 — the deadline is April 2027
+
+**1.2.3's main job. Aim to be live by the end of February 2027.** Apple's ITMS-90725 warning
+arrived on 2026-12-14 for 1.2.2 (40), which was built with the iOS 26.4 SDK. From April 2027 App
+Store Connect refuses any upload not built with the iOS 27 SDK (Xcode 27 or later), **hotfixes
+included**. 1.2.2 was accepted and does not need it.
+
+**It is not just a newer Xcode.** An app built with the iOS 27 SDK that has not adopted UIKit's
+scene-based life cycle [fails to launch](https://developer.apple.com/forums/thread/813300) (Apple
+staff). Ours has not: `AppDelegate.swift` creates the window itself, and `Info.plist` has no
+`UIApplicationSceneManifest`.
+
+- **The route is Expo SDK 56 → 58**, which is
+  [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Not yet
+  checked: whether every native module we use supports it, and whether to stop at SDK 57 on the way.
+  SDK 57 has an `ios.enableSceneSupport` option; nothing found says SDK 56 does.
+- **The scene changes are ours to make by hand**, because `apps/mobile/ios` is committed. Expo's
+  prebuild now generates a `SceneDelegate.swift` and the `Info.plist` entry, and moves creating the
+  window out of `AppDelegate.swift`. App delegate callbacks are delivered differently too, which
+  affects our deep-link and universal-link handlers.
+- **Do not set `image` to `latest` in `eas.json` before then.** It is unset today, so EAS picks the
+  image for SDK 56 (Xcode 26.4). `latest` is
+  [now Xcode 27.1](https://docs.expo.dev/build-reference/infrastructure/), so a build could succeed
+  and then not open on iOS 27.
+- **Retest on phones:** join links (cold and warm launch), notifications, Live Activities,
+  full-screen ads, purchases and restore, and iPad. It also needs new dev clients on both platforms.
+- **Do this before Sentry** (below), so Sentry's native module is added once, to the new SDK.
+- Apple's other April 2027 rule, a minimum of iOS 15, is already met: the app requires 16.4.
+
+**Local iOS builds may be fixable sooner.** The `expo-modules-jsi` compile error described in
+`CLAUDE.md` is fixed upstream in 56.0.13 (2026-08-28), within SDK 56. Untried here, and it does not
+solve the launch problem above.
+
 ## Carried into 1.2.3 — still open from the 1.2.0 release review
 
 - ⬜ **Android: the round-end heads-up blocks an open full-screen ad's ✕.** Found on 1.2.2's
