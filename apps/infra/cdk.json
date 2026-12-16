@@ -10,7 +10,7 @@
     "hostedZoneId": "Z09937423M47OIIZLJ34Y",
     "hostedZoneName": "toondeboer.com",
     "webDomain": "poker-timer.toondeboer.com",
-    "webAclArn": "",
+    "webAclArn": "arn:aws:wafv2:us-east-1:096695166445:global/webacl/CreatedByCloudFront-0a6ae1c8/74ce9b61-8878-46be-9637-f7c9bf6663ac",
     "mailDomain": "toondeboer.com",
     "mailVerified": {
       "dev": true,

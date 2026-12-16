@@ -705,7 +705,8 @@ are still the ones to read the bill with.
 `apps/web`, and CloudFront in front of it. The plan and the order of the steps are in
 [docs/plans/web-hosting.md](../../docs/plans/web-hosting.md).
 
-**Not deployed yet. The website is still served by Vercel.**
+**Deployed on 2026-12-16 and on CloudFront's Free plan, but visitors still get the site from Vercel**,
+because DNS points there. The distribution is `E3Q46I2PIV34EN`, at `d26lggdk88qgdt.cloudfront.net`.
 
 ```bash
 npm run diff:web-stack -w @poker/infra     # what would change
@@ -719,9 +720,9 @@ npm run check:web -- --via <CloudFrontDomain>   # test the real name before the 
   files to this bucket.
 - **The website's DNS record is not in the stack.** It is the switch between Vercel and AWS, so a
   deploy must not be able to change it.
-- **After switching on CloudFront's Free plan, put the ARN of its firewall in `cdk.json` as
-  `webAclArn`**, and deploy again. Without it the next deploy tries to remove the firewall, which the
-  plan does not allow. `npm run diff:web-stack` should then show no changes.
+- **`webAclArn` in `cdk.json` is the firewall that the Free plan added.** Without it the next deploy
+  tries to remove the firewall, which the plan does not allow. Its three rule sets only count and block
+  nothing: keep it that way, or it could stop Google's crawlers or a store reviewer.
 - **The Free plan allows no cache or header policies of our own**, so the stack uses AWS's. How long a
   file is kept is set on the file, by `scripts/deploy-web.mjs`.
 
