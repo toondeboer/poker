@@ -369,8 +369,9 @@ const PrivacyPolicy: React.FC = () => {
               <p className="text-gray-600 text-sm mt-1">
                 Cognito holds accounts, DynamoDB holds shared boards, and SES
                 sends confirmation email. Hosted in{" "}
-                <code className="text-sm">us-east-1</code> (United States). AWS
-                acts as our processor.
+                <code className="text-sm">us-east-1</code> (United States).
+                Amazon CloudFront also delivers this website, and we do not keep
+                its access logs. AWS acts as our processor.
               </p>
             </div>
             <div className="bg-gray-50 p-4 rounded-lg">

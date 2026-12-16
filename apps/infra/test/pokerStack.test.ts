@@ -154,8 +154,8 @@ describe("a name for the API that we own", () => {
     );
   });
 
-  it("keeps the API off the website's name, where CAA forbids ACM", () => {
-    // **Not cosmetic.** Vercel publishes CAA on the name it manages that
+  it("keeps the API off the website's name, where CAA can forbid ACM", () => {
+    // **Not cosmetic.** With the site at Vercel, its name carries CAA that
     // authorises Let's Encrypt, Google, GlobalSign and Sectigo — and not
     // Amazon. CAA is inherited, so ACM cannot issue for anything beneath it,
     // and the failure reads exactly like a DNS propagation problem.

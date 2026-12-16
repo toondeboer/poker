@@ -23,7 +23,7 @@ design and [CLAUDE.md](./CLAUDE.md) for conventions when working in this repo.
 
 ```
 apps/
-  web/      @poker/web      Next.js site + web timer  (Vercel)
+  web/      @poker/web      Next.js site + web timer  (AWS)
   mobile/   @poker/mobile   Expo iOS/Android app      (EAS)
   infra/    @poker/infra    AWS CDK backend           (deployed)
 packages/
@@ -137,8 +137,11 @@ important.
 
 ## Deploy
 
-- **Website → Vercel.** The Vercel project's **Root Directory is `apps/web`**; pushes to the
-  default branch deploy automatically.
+- **Website → AWS**, a static export on S3 behind CloudFront. Every push to `main` deploys it once CI
+  passes (the `deploy-web` job). `npm run deploy:web` does the same by hand, and `npm run check:web`
+  checks the live site. Setup: [`apps/infra/README.md`](./apps/infra/README.md#the-website). Vercel
+  still builds `main` too, as the way back, until it is removed
+  ([plan](./docs/plans/web-hosting.md)).
 - **Mobile → EAS**, from the repo root. `eas build` compiles a native binary in EAS's cloud (an
   `.ipa` for iOS / `.aab` for Android); `eas submit` uploads the most recently finished build to
   App Store Connect / Google Play Console. Build first, then submit once it finishes:

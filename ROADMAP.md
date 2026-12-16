@@ -749,19 +749,18 @@ judgement call and should be read as one.
 
 ## ⬜ Move the website from Vercel to AWS
 
-**Plan: [docs/plans/web-hosting.md](./docs/plans/web-hosting.md). Proposed 2026-12-16, not started.**
+**Plan: [docs/plans/web-hosting.md](./docs/plans/web-hosting.md). The site is on AWS. What is left is the
+clean-up, two weeks after the switch.**
 
 The site promotes an app with purchases and is set up for AdSense, and Vercel's free plan is for
-non-commercial use only. It moves to a private S3 bucket behind CloudFront's Free plan, as Bench
+non-commercial use only. It moved to a private S3 bucket behind CloudFront's Free plan, as Bench
 Logistics did on 2026-12-16. The address stays the same and no app build is needed.
 
-- **It can be a static export**, tried on 2026-12-16. The images have to be made smaller first, and the
-  build must stop when the AdSense value is missing, or `/ads.txt` is published empty.
-- **Test on AWS first, then switch DNS**, and not during a store review. Vercel stays on for two weeks
-  as the way back.
-- **Switch before the last week of January 2027.** Vercel's certificate ends on 2027-02-10 and may not
-  renew after the switch, and then there is no way back.
-- **Deploying, changing DNS and merging each need the owner's go-ahead.**
+- **Vercel stays on for two weeks** as the way back, which is one DNS record. Its certificate ends on
+  2027-02-10 and may not renew, so after that there is no way back.
+- **Then clean up:** delete the project at Vercel and its GitHub connection, and make the export the only
+  build. Each needs the owner's go-ahead.
+- **Check that ads show.** AdSense works per domain, so it could not be tested before the switch.
 
 ## Backend — open items
 

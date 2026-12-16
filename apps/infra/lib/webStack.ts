@@ -6,8 +6,8 @@
  * boards. It holds nothing that cannot be rebuilt from the repository. The plan
  * and the order of the steps are in `docs/plans/web-hosting.md`.
  *
- * **The website's DNS record is deliberately not here.** That record is the
- * switch between Vercel and AWS, and a deploy must not be able to flip it.
+ * **The website's DNS record is deliberately not here.** It was the switch
+ * between Vercel and AWS, and a deploy must not be able to move the site.
  */
 
 import { CfnOutput, Duration, Stack, Tags, type StackProps } from "aws-cdk-lib";
@@ -116,9 +116,9 @@ export class WebStack extends Stack {
     });
 
     const certificate = new Certificate(this, "Certificate", {
-      // **A wildcard, because the exact name cannot be issued yet.** Vercel's
+      // **A wildcard, because the exact name could not be issued.** Vercel's
       // CAA records on the website's name leave Amazon out for as long as it
-      // points there. See `hostNameFor` in apiDomain.ts for the same trap.
+      // points there, and this had to exist before the switch. See `hostNameFor` in apiDomain.ts for the same trap.
       domainName: `*.${props.hostedZoneName}`,
       validation: CertificateValidation.fromDns(
         HostedZone.fromHostedZoneAttributes(this, "Zone", {

@@ -80,10 +80,10 @@ describe("production is a gate somebody opens", () => {
     expect(subjectFor(REPO, "prod")).not.toContain("*");
   });
 
-  it("does not gate on an environment Vercel already owns", () => {
+  it("does not gate on the environment Vercel made", () => {
     // GitHub environment names are case-insensitive and this repository has a
-    // `Production` environment driving the website's deploys. Gating on
-    // `production` would put a required reviewer in front of every web push
+    // `Production` environment, made for the website's deploys. Gating on
+    // `production` would have put a required reviewer in front of every web push
     // and, because the OIDC subject carries the stored casing, would not have
     // matched this policy anyway.
     expect(PRODUCTION_ENVIRONMENT).not.toBe("production");

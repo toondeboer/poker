@@ -1,6 +1,6 @@
 /**
  * Monetization config, sourced from public env vars so nothing is hardcoded.
- * Set these in `.env.local` (local) and the Vercel project (production); see
+ * Set these in `.env.local` (local) and as GitHub repository variables (production); see
  * `.env.example`. Each value is optional — when unset, the related UI (tip jar,
  * ad slots) simply renders nothing, so the site works unchanged until configured.
  *

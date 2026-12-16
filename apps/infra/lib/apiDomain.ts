@@ -45,18 +45,18 @@ export type ApiDomain = { domainName: DomainName; hostName: string };
  * label for the dev stack.
  *
  * **`apiDomain` must not sit under the website's name, and this is not a
- * preference.** The site is served from Vercel, and Vercel publishes CAA
- * records on the name it manages that authorise Let's Encrypt, Google,
- * GlobalSign and Sectigo — **and not Amazon**. CAA is inherited by every name
- * beneath it, so ACM cannot issue a certificate for anything under
- * `poker-timer.<domain>` at all. It fails in about two minutes with
+ * preference.** While the site was served from Vercel, that name carried CAA
+ * records that authorise Let's Encrypt, Google, GlobalSign and Sectigo —
+ * **and not Amazon**. CAA is inherited by every name beneath it, so ACM could
+ * not issue a certificate for anything under `poker-timer.<domain>` at all, and
+ * cannot again if the site ever goes back. It fails in about two minutes with
  * `Certificate validation failed with status: FAILED`, which reads exactly like
  * a DNS propagation problem and is nothing of the sort — no amount of waiting
  * or retrying fixes it.
  *
  * A name beside the site rather than beneath it inherits only the apex, which
  * has no CAA. Putting the API on the *same* host as the site was never viable
- * anyway: it would route every API call through Vercel to reach AWS, adding a
+ * anyway: it would route every API call through the website's host, adding a
  * second thing to be down and a rewrite rule to keep in step with the routes.
  *
  * The stages are separated because a dev stack exists to be thrown away, and
