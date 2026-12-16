@@ -1,7 +1,7 @@
 # Plan: the website from Vercel to AWS
 
-**Status: proposed on 2026-12-16. Step 1 is built, in a pull request. Nothing is deployed or changed in
-DNS.** Each step marked 🔒
+**Status: steps 1 and 2 were done on 2026-12-16. The site runs on AWS next to Vercel, at
+`d26lggdk88qgdt.cloudfront.net`. DNS still points to Vercel; the switch (step 3) is next.** Each step marked 🔒
 needs the owner's go-ahead at that moment.
 
 Why: the site promotes an app with purchases and is set up for AdSense, and Vercel's free plan is
@@ -111,8 +111,8 @@ and the consent banner can only be fully checked after the switch, because AdSen
 - **Put the firewall's ARN in `cdk.json`, not in a `-c` flag.** A deploy without it tries to remove the
   firewall, and the Free plan doesn't allow that.
 - **Give CloudFront `LIST` as well as `READ` on the bucket**, or a missing file is a 403 instead of a 404.
-- **Not confirmed:** whether the Free plan allows a custom error page. AWS's page doesn't say. Without
-  it a missing page is still a 404, only a plain one.
+- **The Free plan accepts the custom "not found" page.** AWS's page doesn't mention it; it was already set
+  when the plan was switched on.
 - **Caching:** one year for `/_next/static/`, `no-cache` for the rest. Upload `/_next/static/` first and the
   pages last, and delete nothing, so an open page keeps working.
 - **Upload the `.txt` files next to the pages too** (`support.txt`, `support/__next._tree.txt`). Next.js
