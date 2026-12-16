@@ -747,6 +747,22 @@ judgement call and should be read as one.
   about — but it is still not a cryptographic source. Accepted for a table passing one phone
   around.
 
+## ⬜ Move the website from Vercel to AWS
+
+**Plan: [docs/plans/web-hosting.md](./docs/plans/web-hosting.md). Proposed 2026-12-16, not started.**
+
+The site promotes an app with purchases and is set up for AdSense, and Vercel's free plan is for
+non-commercial use only. It moves to a private S3 bucket behind CloudFront's Free plan, as Bench
+Logistics did on 2026-12-16. The address stays the same and no app build is needed.
+
+- **It can be a static export**, tried on 2026-12-16. The images have to be made smaller first, and the
+  build must stop when the AdSense value is missing, or `/ads.txt` is published empty.
+- **Test on AWS first, then switch DNS**, and not during a store review. Vercel stays on for two weeks
+  as the way back.
+- **Switch before the last week of January 2027.** Vercel's certificate ends on 2027-02-10 and may not
+  renew after the switch, and then there is no way back.
+- **Deploying, changing DNS and merging each need the owner's go-ahead.**
+
 ## Backend — open items
 
 The architecture, observability, environments, deploys and cost model are in
