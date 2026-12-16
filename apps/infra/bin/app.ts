@@ -2,7 +2,7 @@
 /**
  * CDK entry point.
  *
- * Three stacks, and one rule they all follow: **`cdk synth` and the tests must
+ * Four stacks, and one rule they all follow: **`cdk synth` and the tests must
  * work with no AWS credentials at all.** That is what lets CI check the whole
  * thing on every pull request without anybody holding a key, and it is why the
  * account and region below are *optional* rather than looked up.
@@ -20,6 +20,7 @@ import { App } from "aws-cdk-lib";
 import { PokerStack } from "../lib/pokerStack";
 import { DeploymentStack } from "../lib/deploymentStack";
 import { STAGES, settingsFor, stackNameFor } from "../lib/stage";
+import { WebStack, WEB_STACK_NAME } from "../lib/webStack";
 
 const app = new App();
 
@@ -67,15 +68,41 @@ for (const stage of STAGES) {
   });
 }
 
+const repository =
+  (app.node.tryGetContext("repository") as string | undefined) ??
+  "toondeboer/poker";
+
+/**
+ * The website. Deployed by hand; after that GitHub only uploads files to it.
+ *
+ * Skipped without its context, like the API's own name: a fork with no domain
+ * still synthesises.
+ */
+const webDomain = app.node.tryGetContext("webDomain") as string | undefined;
+const hostedZoneId = app.node.tryGetContext("hostedZoneId") as
+  string | undefined;
+const hostedZoneName = app.node.tryGetContext("hostedZoneName") as
+  string | undefined;
+if (webDomain && hostedZoneId && hostedZoneName) {
+  new WebStack(app, WEB_STACK_NAME, {
+    // Always us-east-1, the only region CloudFront takes certificates from.
+    env: env && { account: env.account, region: "us-east-1" },
+    domainName: webDomain,
+    hostedZoneId,
+    hostedZoneName,
+    repository,
+    webAclArn: app.node.tryGetContext("webAclArn") as string | undefined,
+    description: "The Poker Blinds Buzzer website",
+  });
+}
+
 /**
  * The roles GitHub Actions assumes. Deployed once, by hand, before either
  * backend stack can be deployed by anything other than a person.
  */
 new DeploymentStack(app, "PokerDeployment", {
   env,
-  repository:
-    (app.node.tryGetContext("repository") as string | undefined) ??
-    "toondeboer/poker",
+  repository,
   existingProviderArn: app.node.tryGetContext("existingProviderArn") as
     string | undefined,
   description: "GitHub Actions deployment roles for the Poker backend",

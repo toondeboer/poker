@@ -699,6 +699,32 @@ whose value is already unique per stack: it is the only shape that filter can
 hold. Cost Explorer has no such limitation, which is why `project` and `stage`
 are still the ones to read the bill with.
 
+## The website
+
+`PokerWeb` is a stack of its own (`lib/webStack.ts`): a private S3 bucket with the static export of
+`apps/web`, and CloudFront in front of it. The plan and the order of the steps are in
+[docs/plans/web-hosting.md](../../docs/plans/web-hosting.md).
+
+**Not deployed yet. The website is still served by Vercel.**
+
+```bash
+npm run diff:web-stack -w @poker/infra     # what would change
+npm run deploy:web-stack -w @poker/infra   # the bucket, CloudFront and the upload role
+npm run deploy:web                         # build the site and upload it, from the latest main
+npm run check:web -- --via <CloudFrontDomain>   # test the real name before the DNS switch
+```
+
+- **The stack is deployed by hand, the files by GitHub.** The `deploy-web` job in `ci.yml` uploads the
+  site after every push to `main`, once the variable `AWS_WEB_DEPLOY_ROLE` is set. Its role can only add
+  files to this bucket.
+- **The website's DNS record is not in the stack.** It is the switch between Vercel and AWS, so a
+  deploy must not be able to change it.
+- **After switching on CloudFront's Free plan, put the ARN of its firewall in `cdk.json` as
+  `webAclArn`**, and deploy again. Without it the next deploy tries to remove the firewall, which the
+  plan does not allow. `npm run diff:web-stack` should then show no changes.
+- **The Free plan allows no cache or header policies of our own**, so the stack uses AWS's. How long a
+  file is kept is set on the file, by `scripts/deploy-web.mjs`.
+
 ## Checking it still works
 
 ```bash

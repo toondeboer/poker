@@ -12,6 +12,8 @@
     "diff:dev": "cdk diff PokerBackend-dev -c account=096695166445 -c region=us-east-1",
     "deploy:dev": "cdk deploy PokerBackend-dev -c account=096695166445 -c region=us-east-1",
     "deploy:roles": "cdk deploy PokerDeployment -c account=096695166445 -c region=us-east-1 -c existingProviderArn=arn:aws:iam::096695166445:oidc-provider/token.actions.githubusercontent.com",
+    "diff:web-stack": "cdk diff PokerWeb -c account=096695166445 -c region=us-east-1",
+    "deploy:web-stack": "cdk deploy PokerWeb -c account=096695166445 -c region=us-east-1",
     "smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {

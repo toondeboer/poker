@@ -13,6 +13,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:listing": "node scripts/check-store-listing.mjs",
+    "deploy:web": "node scripts/deploy-web.mjs",
+    "check:web": "node scripts/check-web.mjs",
     "testing:status": "node scripts/testing-status.mjs",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
