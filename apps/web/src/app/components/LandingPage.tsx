@@ -21,14 +21,14 @@ import Image, { StaticImageData } from "next/image";
 import AdSlot from "@/components/ads/AdSlot";
 import { ADSENSE_SLOT_LANDING } from "@/lib/monetization";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import icon from "../../assets/icon.png";
-import screenshot_1 from "../../assets/screenshots/screenshot_1.jpeg";
-import screenshot_2 from "../../assets/screenshots/screenshot_2.jpeg";
-import screenshot_3 from "../../assets/screenshots/screenshot_3.jpeg";
-import screenshot_4 from "../../assets/screenshots/screenshot_4.jpeg";
-import screenshot_5 from "../../assets/screenshots/screenshot_5.jpeg";
-import screenshot_6 from "../../assets/screenshots/screenshot_6.jpeg";
-import screenshot_7 from "../../assets/screenshots/screenshot_7.jpeg";
+import icon from "../../assets/icon.webp";
+import screenshot_1 from "../../assets/screenshots/screenshot_1.webp";
+import screenshot_2 from "../../assets/screenshots/screenshot_2.webp";
+import screenshot_3 from "../../assets/screenshots/screenshot_3.webp";
+import screenshot_4 from "../../assets/screenshots/screenshot_4.webp";
+import screenshot_5 from "../../assets/screenshots/screenshot_5.webp";
+import screenshot_6 from "../../assets/screenshots/screenshot_6.webp";
+import screenshot_7 from "../../assets/screenshots/screenshot_7.webp";
 
 const APP_STORE_LINK: string =
   "https://apps.apple.com/nl/app/poker-blinds-buzzer/id6749512168?l=en-GB";

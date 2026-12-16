@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "export": "WEB_EXPORT=1 next build",
     "start": "next start",
     "lint": "eslint .",
     "pretypecheck": "next typegen",

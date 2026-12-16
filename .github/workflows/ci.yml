@@ -16,13 +16,16 @@ on:
 # compromised dependency then has a token that cannot change anything.
 #
 # `infra.yml` sets its own for the same reason and adds `id-token: write` for
-# OIDC; this one deliberately does not, because nothing here talks to AWS.
+# OIDC. Here only `deploy-web` gets that, in its own block: it is the one job
+# that talks to AWS, and it never runs for a pull request.
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only for pull requests. On main a newer push would otherwise stop an upload
+  # of the website halfway; it waits for its turn instead.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci:
@@ -56,3 +59,37 @@ jobs:
 
       - name: Test
         run: npm run test
+
+      # The website as AWS serves it. Vercel builds it too, but with a server
+      # behind it, so something that only breaks the export would pass there.
+      - name: Website export
+        run: npm run export -w @poker/web
+
+  # Puts the website online. Off until AWS_WEB_DEPLOY_ROLE is set, which is part
+  # of the switch: docs/plans/web-hosting.md.
+  deploy-web:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_WEB_DEPLOY_ROLE != ''
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lets this job sign in at AWS without a stored key.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_WEB_DEPLOY_ROLE }}
+          aws-region: us-east-1
+      - run: npm run deploy:web
+        env:
+          NEXT_PUBLIC_ADSENSE_CLIENT: ${{ vars.NEXT_PUBLIC_ADSENSE_CLIENT }}
+          NEXT_PUBLIC_ADSENSE_SLOT_LANDING: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_LANDING }}
+          NEXT_PUBLIC_ADSENSE_SLOT_TIMER: ${{ vars.NEXT_PUBLIC_ADSENSE_SLOT_TIMER }}
+          NEXT_PUBLIC_TIP_JAR_URL: ${{ vars.NEXT_PUBLIC_TIP_JAR_URL }}
+      - run: npm run check:web
