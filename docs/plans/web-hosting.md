@@ -1,6 +1,7 @@
 # Plan: the website from Vercel to AWS
 
-**Status: proposed on 2026-12-16. Nothing is built, deployed or changed in DNS.** Each step marked 🔒
+**Status: proposed on 2026-12-16. Step 1 is built, in a pull request. Nothing is deployed or changed in
+DNS.** Each step marked 🔒
 needs the owner's go-ahead at that moment.
 
 Why: the site promotes an app with purchases and is set up for AdSense, and Vercel's free plan is
@@ -70,14 +71,15 @@ stays there, and every link in the stores and the app keeps working. No new app 
 1. **Build it** in a pull request to `main`:
    - The `PokerWeb` stack with tests, the export, the smaller images, `deploy-web.mjs`, `check-web.mjs`
      and the GitHub job, which stays off until a repository variable is set.
-   - One sentence in the privacy policy: Amazon delivers the website.
    - The export is behind a build setting, so the site at Vercel stays as it is.
-   - 🔒 Merging also deploys the dev backend, because `apps/infra` changes. Its `cdk diff` should be empty.
+   - 🔒 Merging also deploys the dev backend, because `apps/infra` changes. Its
+     `cdk diff` shows only tags on the budget, which were already waiting on `main`.
 2. 🔒 **Put it on AWS next to Vercel.** Show the `cdk diff`, deploy `PokerWeb`, upload the site and switch
    on the Free plan. Then record the firewall in `cdk.json` and deploy again. Run the checks on the
    `cloudfront.net` address, and on the real name with `curl --connect-to`. Visitors still get Vercel.
 3. 🔒 **Switch.** Not while a store review is running, because reviewers open these pages. Turn on the
-   GitHub job, change the DNS record and run the checks again. It takes about five minutes to reach
+   GitHub job, change the DNS record and run the checks again. Add to the privacy policy that Amazon delivers the
+   website, which is not true before this step. It takes about five minutes to reach
    everyone.
 4. **Keep Vercel for two weeks**, still updating from `main`. **The way back** is the old record:
    `CNAME 7b587cf9a80919bd.vercel-dns-017.com`. Vercel's certificate runs to 2027-02-10 and may not
