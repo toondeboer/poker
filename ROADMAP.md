@@ -863,7 +863,7 @@ invite code and player name were removed or never sent.
 **Still to do:**
 
 - ⬜ **Add a rule to the Sentry project that removes the location** (`[Remove] [Anything] from
-  [$user.geo.**]`). A native crash on the iPhone arrived with the city in it: "Prevent Storing of IP
+[$user.geo.**]`). A native crash on the iPhone arrived with the city in it: "Prevent Storing of IP
   Addresses" does not cover that, and Sentry's iOS library loses the placeholder address we set. The privacy
   policy says we derive no location, so this must be in place before the release.
 - ⬜ Repeat the test error on the TestFlight and Play builds, because EAS uploads the files there.
