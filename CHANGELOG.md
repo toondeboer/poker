@@ -9,13 +9,13 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ## [Unreleased]
 
-## [1.2.2] - 2026-11-27 — iOS & Android
+## [1.2.2] - 2026-12-15 — iOS & Android
 
 ### Release
 
-- **Cut for 1.2.2.** The accumulated `[Unreleased]` entries are rolled into this heading; the date is
-  the cut date and is corrected to the ship date when the release goes live. Native versions bumped
-  to 1.2.2 in `Info.plist`, `build.gradle` and `app.json`.
+- **Shipped as iOS build 40 and Android build 28**, both from `0d453e9`. Android went live on
+  2026-12-14 and iOS on 2026-12-15. Native versions are 1.2.2 in `Info.plist`, `build.gradle` and
+  `app.json`.
 
 ### Added
 

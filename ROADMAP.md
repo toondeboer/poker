@@ -585,9 +585,9 @@ not open. Not an awkward state: a broken one, sold deliberately. It is enforced 
 checkbox away from shipping exactly that. The reverse does not hold: Pro has never included
 hosting.
 
-**Pro goes to €6.99; Club stays where it is — decided 2026-12-13.** The owner changes it in both
-store consoles when 1.2.2 goes live; until then Pro is still €2.99. The app reads the price from the
-store, so no build is involved, and existing buyers keep Pro.
+**Pro went from €2.99 to €6.99 on 2026-12-14; Club stays where it is — decided 2026-12-13.** The owner
+changed it in both store consoles. The app reads the price from the store, so no build was involved,
+and existing buyers keep Pro.
 
 - **Why:** the comparable one-time unlocks are mostly $4.99 to $9.99 (list below), and 1.2.2's
   full-screen ads make "no ads" worth more than it was.

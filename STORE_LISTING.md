@@ -11,13 +11,16 @@ and the ones that sit exactly on a limit say so.
 
 ## Submitting 1.2.2 — everything to paste
 
+**Live in both stores since 2026-12-15.** Kept as the example for the next version.
+
 **Candidate 5:** iOS **1.2.2 (40)** and Android **1.2.2 (28)**, built from `0d453e9`. Candidates 1 to
 4 (iOS 36–39, Android 24–27) are superseded; do not pick them.
 
 **Only the fields below change.** Name, subtitle, keywords, promotional text, descriptions,
 screenshots, age rating, App Privacy and Data Safety all stay as they are. The full-screen ads come
 from the same ad SDK as the banner and are non-personalized too, so the ad and privacy answers
-already cover them. **Pro stays €2.99 until 1.2.2 is live**; the price change is a separate step.
+already cover them. The Pro price went to €6.99 around the same time, as a
+separate step in the consoles.
 
 ### iOS — App Store Connect, on a new 1.2.2 version page
 
@@ -75,14 +78,6 @@ basic plane count twice, and this number already does.
 4. **Rollout:** 100%, or start lower and raise it.
 5. **Next → Save → Send for review.** Managed publishing holds the approved release at _Ready to
    publish_; it goes live when you click **Publish** on the Publishing overview.
-
-### After both are live
-
-1. Correct the date on `CHANGELOG.md`'s 1.2.2 heading to the ship date, merge the release PR into
-   `main`, and tag the built commit: `git tag -a v1.2.2 0d453e9`. The full list is step 8 of the
-   release process in `CLAUDE.md`.
-2. Raise Pro to €6.99 in both consoles, with Club and the 14-day trial product left alone. On Play,
-   enter about **5.78** and read back the price it shows. Why, and why not Club: `ROADMAP.md`.
 
 ---
 
@@ -416,7 +411,7 @@ that sentence, and that sentence wins.
 ### App Store Connect — Auto-Renewable Subscription → `club_monthly` **and** `club_yearly`
 
 **Created 2026-09-09.** Two subscriptions in one group, **€2.99/month and €19.99/year** — the
-monthly was set to match Pro's €2.99. Pro goes to €6.99 when 1.2.2 is live and Club does not follow;
+monthly was set to match Pro's €2.99. Pro went to €6.99 on 2026-12-14 and Club did not follow;
 see the monetization section of `ROADMAP.md`.
 
 **Apple's fields here are short: display name 30 characters, description 45.** These fit:
@@ -459,8 +454,7 @@ Google enforce one at a time and handle the monthly↔annual switch properly.
 what you type and rounds to a tidy ending, so €2.99 entered shows a Dutch buyer €3.59. To land on
 the same customer-facing price as Apple, enter **2.47** (→ €2.99) and **16.52** (→ €19.99), then
 _read the displayed price back_ and nudge it, because the rounding is not fully predictable. Pro is
-priced the same way: €2.47 entered for €2.99 shown, and about **5.78** for the €6.99 it moves to
-once 1.2.2 is live.
+priced the same way: about **5.78** entered for the €6.99 shown.
 
 ⚠️ **Base plans start inactive.** An inactive one cannot be bought and RevenueCat will not see it.
 
