@@ -11,9 +11,13 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ### Changed
 
-- Updated to **Expo SDK 57** and React Native 0.86, the first step towards building with the iOS 27 SDK,
-  which Apple requires from April 2027. It includes Expo's fix for the extra memory use that SDK 56
+- Updated to **Expo SDK 58**, React Native 0.88 and React 19.3, which are made for the iOS 27 SDK that
+  Apple requires from April 2027. It also includes Expo's fix for the extra memory use that SDK 56
   brought.
+
+- Ads and purchases: AdMob 17 and RevenueCat 11, which uses Google Play Billing 9 on Android.
+
+- Tooling: Node 22.13 or later, because Expo SDK 58 needs it.
 
 - iOS: the app now uses Apple's scene life cycle, without which an app built with the iOS 27 SDK does
   not open.
@@ -30,6 +34,9 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   `main` or a release branch.
 
 ### Fixed
+
+- iOS: **"Keep editing" keeps the blind editor open.** Leaving with unapplied changes could close it
+  behind the question. Swiping back now asks the question too, where it used to do nothing.
 
 - iOS: **the round-end notification no longer goes missing after you look at the app.** Returning to the
   app during a round, or just opening Control Center, cancelled it, so the round ended without a sound

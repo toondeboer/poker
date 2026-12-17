@@ -30,7 +30,10 @@ emulator. Working on iOS: the timer, join links (app open and closed), the round
 Live Activity, the consent form and full-screen ads. Working on Android: the timer, a join link with the
 app open, the foreground service and its round-end alert, and banners. **Not tested yet:** Android's
 join link with the app closed, its consent form and full-screen ads, any purchase, a release build, and
-real phones. SDK 58 has not been started.
+real phones.
+
+The step to SDK 58 is written on top of it, with the changes listed below. Typecheck, lint, tests, the
+website export and both JavaScript bundles pass. **It has not been built natively yet.**
 
 - **The route is Expo SDK 56 → 58**, which is
   [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Every native
@@ -50,7 +53,7 @@ real phones. SDK 58 has not been started.
 
 ### What SDK 58 needs from us — checked 2026-12-14
 
-Read from the published packages, changelogs and migration guides. **Nothing has been built yet.**
+Read from the published packages, changelogs and migration guides.
 Versions are the ones current that day.
 
 - **RevenueCat 10.4.4 → 11.1.1, not 12.** Version 12 drops CocoaPods, which our iOS build uses.
