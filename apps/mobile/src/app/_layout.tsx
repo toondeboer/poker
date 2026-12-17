@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { SystemBars } from "react-native-edge-to-edge";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { TimerProvider } from "@/src/contexts/TimerContext";
 import { BlindsProvider } from "@/src/contexts/BlindsContext";
@@ -40,6 +41,9 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      {/* Every screen is dark or coloured up to the top edge. Here rather than on
+          the timer, because a shared link can open another screen first. */}
+      <SystemBars style="light" />
       <PremiumProvider>
         <AppStateProvider>
           <BlindsProvider>
@@ -58,6 +62,9 @@ export default function RootLayout() {
                                     backgroundColor: "#0f172a",
                                   },
                                   headerTintColor: "#fff",
+                                  // iOS asks the screen, not SystemBars, and
+                                  // a screen without an answer gets black icons.
+                                  statusBarStyle: "light",
                                   headerTitleStyle: {
                                     fontWeight: "bold",
                                   },

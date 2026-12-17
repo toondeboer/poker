@@ -31,12 +31,14 @@ with the app open and closed, the round-end notification, the ad consent form, b
 and closing them, and the blind editor's unsaved-changes question. Also the Live Activity on iOS and the
 foreground service on Android.
 
+An Android **release** build was made and run on the emulator too, because R8 now uses its optimizing
+preset (Android's build tools 9 dropped the old one) and a development build skips R8. Links, the timer,
+notifications, the consent form and ads all worked in it.
+
 **Still to do before it ships:**
 
 - ⬜ **Purchases and restore, on both platforms.** RevenueCat 11 moves Android to Play Billing 9, so every
   purchase row needs a rerun on a Play track.
-- ⬜ **A release build on Android.** R8 now uses its optimizing preset, because Android's build tools 9
-  dropped the old one. A development build doesn't run R8 at all, so nothing has tested this yet.
 - ⬜ **Real phones**, iPhone and Android: sound, notifications, Live Activities, full-screen ads, iPad.
 - ⬜ **Check which Xcode EAS picks** before the first cloud build: `image` is unset in `eas.json`, so EAS
   chooses it from the SDK, and it has to be Xcode 27 or later.

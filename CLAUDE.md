@@ -567,7 +567,8 @@ style/Theme.EdgeToEdge`/`Theme.SplashScreen ... not found` during `processDebugR
     other way round.
 
 - **Keep `UIViewControllerBasedStatusBarAppearance` at `true`.** React Native 0.88 ignores the status bar
-  style without it. Before 0.88 it was the other way round, so older advice says `false`.
+  style without it. Before 0.88 it was the other way round, so older advice says `false`. With it, iOS asks
+  each screen for its style, which is why `_layout.tsx` sets `statusBarStyle` next to `SystemBars`.
 - **Keep `ios.supportsTablet: true`.** The app shipped universal (iPhone + iPad); an update that
   drops iPad is rejected at upload with App Store error 90101.
 - **Keep the `guardReactLifecycle` overrides in `MainActivity.kt`.** React Native's own
