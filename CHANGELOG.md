@@ -17,6 +17,9 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 - Ads and purchases: AdMob 17 and RevenueCat 11, which uses Google Play Billing 9 on Android.
 
+- Android: banners now use Google's standard sizes, 320×50 on phones and 728×90 on tablets. AdMob 17 only
+  offers a much taller flexible banner there, which covered part of the timer.
+
 - Tooling: Node 22.13 or later, because Expo SDK 58 needs it.
 
 - iOS: the app now uses Apple's scene life cycle, without which an app built with the iOS 27 SDK does

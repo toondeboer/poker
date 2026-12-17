@@ -425,8 +425,9 @@ Mobile releases are batched on a short-lived branch per version, not shipped str
   one.
 - **`@types/node` leaks to mobile via hoisting** — use `ReturnType<typeof setInterval>` for interval
   refs, not `number`.
-- **`expo-router` does not hoist to the root `node_modules`, and the expo CLI can't find it without
-  `NODE_PATH`.** This is why `start`/`android`/`android:device`/`ios`/`ios:device` in
+- **`expo-router` may not hoist to the root `node_modules`, and the expo CLI can't find it without
+  `NODE_PATH`.** With SDK 58 npm does put it in the root, but it moved there and back before on a plain
+  version bump, so keep the prefix. This is why `start`/`android`/`android:device`/`ios`/`ios:device` in
   `apps/mobile/package.json` are all prefixed `NODE_PATH=node_modules`. Remove it and every one of
   them dies before Metro serves anything:
   ```
@@ -565,6 +566,8 @@ style/Theme.EdgeToEdge`/`Theme.SplashScreen ... not found` during `processDebugR
   - EAS uses its own, older Xcode, so a green EAS build says nothing about local builds, or the
     other way round.
 
+- **Keep `UIViewControllerBasedStatusBarAppearance` at `true`.** React Native 0.88 ignores the status bar
+  style without it. Before 0.88 it was the other way round, so older advice says `false`.
 - **Keep `ios.supportsTablet: true`.** The app shipped universal (iPhone + iPad); an update that
   drops iPad is rejected at upload with App Store error 90101.
 - **Keep the `guardReactLifecycle` overrides in `MainActivity.kt`.** React Native's own
