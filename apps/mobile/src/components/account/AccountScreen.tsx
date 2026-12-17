@@ -8,6 +8,8 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MIN_PASSWORD_LENGTH } from "@poker/core";
@@ -123,9 +125,9 @@ export function AccountScreen() {
     setCode("");
   }
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const scrollOffsetRef = useRef(0);
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
 
   // Two text fields and two buttons is the whole screen, so a keypad covering
   // the lower half covers most of it. Android needs the hook specifically:

@@ -344,7 +344,7 @@ Mobile releases are batched on a short-lived branch per version, not shipped str
 
 ## Things that bite in this monorepo
 
-- **React must stay a single version across web + mobile — `19.2.3`, the version Expo bundles.**
+- **React must stay a single version across web + mobile — `19.3.0`, the version Expo bundles.**
   Declared exactly (no `^`, no `~`) in `apps/web` and `apps/mobile`, and **nowhere else**. Bump both
   together. With those two pins and nothing declaring react at the root, npm hoists one copy and
   both workspaces share it.
@@ -359,7 +359,7 @@ Mobile releases are batched on a short-lived branch per version, not shipped str
   the real cause:
   - `react`/`react-dom` → the root declaration above, not an override.
   - `@types/react`/`@types/react-dom` → `apps/web` declared `^19` against `apps/mobile`'s
-    `~19.2.0`, so npm could satisfy them separately. Both now declare `~19.2.0`/`~19.2`; keep them
+    `~19.2.0`, so npm could satisfy them separately. Both now declare `~19.3.0`/`~19.3`; keep them
     in step.
   - `postcss` → added for an advisory upstream has since fixed. It had started forcing Next off
     `postcss: 8.5.23`, a version Next pins exactly and tests against.
