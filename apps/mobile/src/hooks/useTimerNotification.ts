@@ -169,7 +169,7 @@ export function useTimerNotification() {
       logger.warn("No notification permission, attempting to request...");
       await registerForPushNotificationsAsync();
       if (!hasPermission) {
-        logger.error("Cannot schedule notification without permission");
+        logger.warn("Cannot schedule notification without permission");
         return;
       }
     }

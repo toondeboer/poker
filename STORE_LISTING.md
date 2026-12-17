@@ -596,18 +596,32 @@ against these rather than re-derived under time pressure.
 Device ID note below. Everything else in the table stands.
 
 **The app no longer qualifies as "Data Not Collected".** Re-derived from the code: `apps/mobile`
-declares exactly two third-party SDKs that collect anything — `react-native-google-mobile-ads` and
-`react-native-purchases`. **There is no crash reporter and no analytics SDK in the mobile app**, so
-nothing to declare under Diagnostics.
+declares exactly three third-party SDKs that collect anything — `react-native-google-mobile-ads`,
+`react-native-purchases` and, from 1.2.3, `@sentry/react-native`. There is no analytics SDK.
 
-| Data                            | Collected           | Linked to the user | Purpose                 | Where it comes from                                      |
-| ------------------------------- | ------------------- | ------------------ | ----------------------- | -------------------------------------------------------- |
-| **Email address**               | Yes, if you sign up | Yes                | App Functionality       | Cognito username _and_ attribute — see `auth/cognito.ts` |
-| **User ID** (Cognito `sub`)     | Yes, if you sign up | Yes                | App Functionality       | `ACCOUNT#<accountId>` in DynamoDB                        |
-| **Other User Content**          | Yes, if you share   | Yes                | App Functionality       | Board names, player names, report free-text              |
-| **Purchase history**            | Yes                 | Yes                | App Functionality       | RevenueCat entitlement state                             |
-| **Device ID / advertising ID**  | Yes, free tier only | No                 | Third-Party Advertising | AdMob                                                    |
-| **Device ID** (Expo push token) | Yes, if you sign in | **Yes**            | App Functionality       | `ACCOUNT#<id>`/`PUSH#<token>` — `pushStore.ts`           |
+⬜ **Change both forms before submitting 1.2.3**, for the crash reports:
+
+- **App Store Connect → App Privacy:** add _Diagnostics → Crash Data_ and _Diagnostics → Other Diagnostic
+  Data_. Both: App Functionality, not linked to the user, not used for tracking.
+- **Play Console → Data safety:** under _App info and performance_, tick _Crash logs_ and _Diagnostics_.
+  Both: collected, not shared, not optional, for App functionality. Not "shared", because Sentry
+  processes them on our behalf, which Google's form calls a service provider. The random installation
+  number falls under _Device or other IDs_, which is already declared for App functionality.
+
+The privacy policy's "Crash Reports" section goes live with the release, because the website deploys when
+the release branch merges. What a report may contain is decided in
+`packages/core/src/monitoring/errorReport.ts`.
+
+| Data                                   | Collected           | Linked to the user | Purpose                 | Where it comes from                                      |
+| -------------------------------------- | ------------------- | ------------------ | ----------------------- | -------------------------------------------------------- |
+| **Email address**                      | Yes, if you sign up | Yes                | App Functionality       | Cognito username _and_ attribute — see `auth/cognito.ts` |
+| **User ID** (Cognito `sub`)            | Yes, if you sign up | Yes                | App Functionality       | `ACCOUNT#<accountId>` in DynamoDB                        |
+| **Other User Content**                 | Yes, if you share   | Yes                | App Functionality       | Board names, player names, report free-text              |
+| **Purchase history**                   | Yes                 | Yes                | App Functionality       | RevenueCat entitlement state                             |
+| **Device ID / advertising ID**         | Yes, free tier only | No                 | Third-Party Advertising | AdMob                                                    |
+| **Device ID** (Expo push token)        | Yes, if you sign in | **Yes**            | App Functionality       | `ACCOUNT#<id>`/`PUSH#<token>` — `pushStore.ts`           |
+| **Crash data** (from 1.2.3)            | Yes                 | No                 | App Functionality       | Sentry, EU — `crashReporting.ts`                         |
+| **Other diagnostic data** (from 1.2.3) | Yes                 | No                 | App Functionality       | Sentry, EU — handled errors and the steps before them    |
 
 **Device ID is declared twice, on purpose, and both consoles allow it.** AdMob's advertising id is
 **not** linked to the user and exists for advertising; the **Expo push token** is stored against the

@@ -11,6 +11,7 @@ import {
   Users,
   Megaphone,
   Trash2,
+  Bug,
 } from "lucide-react";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
@@ -48,7 +49,8 @@ const PrivacyPolicy: React.FC = () => {
               Nothing you create is sent anywhere. The app asks our server one
               question at launch — whether accounts and sharing are switched on
               — and that request carries no account, no identifier and no
-              content. Beyond that, the only network activity is loading ads.
+              content. Beyond that, the app goes online to check your purchases,
+              to load ads, and to send an error report if something goes wrong.
             </p>
           </div>
           <div>
@@ -307,6 +309,55 @@ const PrivacyPolicy: React.FC = () => {
       ),
     },
     {
+      id: "crash-reports",
+      icon: <Bug className="w-6 h-6" />,
+      title: "Crash Reports",
+      content: (
+        <div className="space-y-3">
+          <p className="text-gray-600">
+            From version 1.2.3, the app sends us an error report when it crashes
+            or something goes wrong in it, so that we can find and fix the
+            problem. We use <strong>Sentry</strong> for this, on servers in the{" "}
+            <strong>European Union</strong>. Reports are used for nothing else.
+          </p>
+          <div>
+            <h4 className="font-semibold text-gray-800 mb-2">
+              What a Report Contains
+            </h4>
+            <ul className="list-disc list-inside space-y-1 text-gray-600">
+              <li>
+                The technical error, and the place in our code it happened
+              </li>
+              <li>
+                The screens opened and the calls to our servers just before it,
+                without board, player or invite codes
+              </li>
+              <li>
+                The type of device, the version of its system and of the app,
+                and technical details such as free memory, language and time
+                zone
+              </li>
+              <li>
+                A random number for this installation of the app, which changes
+                if you reinstall it
+              </li>
+            </ul>
+          </div>
+          <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+            <p className="text-blue-800 font-medium">
+              We do not put your account, email address, player names or board
+              contents in a report. Before an error report is sent, the app
+              removes email addresses and codes from it. We do not keep your IP
+              address or derive a location from it.
+            </p>
+          </div>
+          <p className="text-gray-600">
+            Reports are deleted after 90 days at most.
+          </p>
+        </div>
+      ),
+    },
+    {
       id: "website-analytics",
       icon: <Eye className="w-6 h-6" />,
       title: "Website Analytics",
@@ -390,6 +441,14 @@ const PrivacyPolicy: React.FC = () => {
                 not your email address, and no board content. If you start the
                 free Pro trial, it also receives the date you started it, so we
                 can count how many trials are started.
+              </p>
+            </div>
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <p className="font-semibold text-gray-800">Sentry</p>
+              <p className="text-gray-600 text-sm mt-1">
+                Receives error reports from the app, on servers in the European
+                Union. See &quot;Crash Reports&quot; above. Sentry acts as our
+                processor.
               </p>
             </div>
             <div className="bg-gray-50 p-4 rounded-lg">
@@ -609,6 +668,10 @@ const PrivacyPolicy: React.FC = () => {
                 <li>
                   • No analytics or tracking inside the app; this website loads
                   Google Analytics only if you accept the banner
+                </li>
+                <li>
+                  • If the app breaks, it sends us an error report without your
+                  name, email address or board contents
                 </li>
                 <li>
                   • You can delete your account, and everything on our servers,

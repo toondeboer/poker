@@ -835,37 +835,30 @@ trace.
 
 ### ⬜ Sentry, for 1.2.3
 
-**Moved out of 1.2.2 on 2026-11-26** so the full-screen ads ship sooner: Sentry brings a native
-module, new dev clients and new store privacy declarations, which is a release of its own.
+**The code is written (2026-12-17); nothing is sent until the DSN is in `app.json`.** Chosen over
+Crashlytics because it maps JavaScript errors to our source lines through Expo's tooling, and because it
+has an EU data region.
 
-Chosen over Crashlytics because it maps JS errors to source lines through Expo's tooling, and
-because it has an EU data region.
+How it works:
 
-- **Setup:**
-  - `@sentry/react-native` with its Expo config plugin.
-  - Source maps uploaded from the EAS build.
-  - The DSN in `app.json` `extra`, like the RevenueCat keys.
-  - A native module, so it needs `npm run pods` and new dev clients on both platforms (see the
-    native-module note in `CLAUDE.md`).
-- **Conservative configuration, because that is the line this project holds:**
-  - EU region (`de.sentry.io`).
-  - `sendDefaultPii: false`, no session replay, no performance tracing to start with.
-  - No user id attached, and `beforeSend` scrubbing anything that looks like an email.
-  - Errors from release builds only; dev builds keep the console.
-- **`logger.error` becomes a Sentry event and `logger.warn` a breadcrumb** in release builds, so the
-  warnings already written throughout the app start meaning something. `AppErrorBoundary` reports
-  what it catches.
-- **Declarations, in the same release, before submitting:**
-  - App Store Connect App Privacy: **Crash Data** and **Other Diagnostic Data**, used for App
-    Functionality, not linked to the user, not used for tracking. "Used for Tracking: No" stands.
-  - Play Data Safety: **App info and performance → Crash logs and Diagnostics**, collected, not
-    shared, for app functionality. Sentry is a processor here, not a third party the data is shared
-    with, but check the form's wording at the time.
-  - Privacy policy: a "Crash reports" entry naming Sentry, the EU region, what a report contains
-    (device model, OS and app version, the error and its stack, recent in-app steps), and that it
-    holds no account, email or board content.
-- **Done when** a deliberate test error in a release build shows in Sentry with a readable source
-  line, and the declarations above are live.
+- `services/crashReporting.ts` starts it, in release builds only: errors and crashes, no sessions,
+  tracing, replay or screenshots. `logger.error` sends a report, once per problem per launch, and
+  `logger.warn` becomes a step in the next one.
+- `packages/core/src/monitoring/errorReport.ts` decides what a report may contain, as an allow-list with
+  tests. The privacy policy's "Crash Reports" section describes it, so change them together.
+- A native crash does not pass through that file. It holds no text of ours, only the stack and the steps
+  already cleaned.
+
+**Still to do:**
+
+- ⬜ Create the project `poker-timer` in Sentry (organization `tdb-labs-0z`, EU), turn on "Prevent Storing
+  of IP Addresses", and put its DSN in `app.json` as `extra.sentryDsn`.
+- ⬜ Put a `SENTRY_AUTH_TOKEN` secret on EAS for `production` and `preview`. Without it a build works, but
+  reports show unreadable code.
+- ⬜ **Send a deliberate test error from a release build on both platforms.** Done when it shows a readable
+  source line, and when a look at the raw report finds nothing the privacy policy doesn't name.
+- ⬜ Change the store privacy forms before submitting (see
+  [STORE_LISTING.md](./STORE_LISTING.md#3-app-privacy-asc-and-data-safety-play)).
 
 ### Later, and only if a question needs it
 

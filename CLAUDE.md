@@ -100,6 +100,11 @@ and [ARCHITECTURE.md](./ARCHITECTURE.md) for the full design.
   refusals out of their `useCallback` deps, so they kept the first render's answer — signed out —
   and refused every subscriber. Don't add a new warning; if an omission is deliberate, disable the
   rule on that line with the reason. The four left in the timer code are tracked in `ROADMAP.md`.
+- **Crash reports hold no personal data, and that is a promise in the privacy policy.** What may leave the
+  phone is an allow-list in `packages/core/src/monitoring/errorReport.ts`; change it and the policy's
+  "Crash Reports" section together. `logger.error` sends a report, so use it for something wrong in the app,
+  and `logger.warn` for what ordinary use causes. Put names and other typed text in neither: only the first
+  text argument, numbers and an `Error` are sent.
 - **Billing: `Purchases.restorePurchases()` only ever runs from a user's tap.** RevenueCat says it
   can raise an OS sign-in prompt, and under the project's transfer behaviour it _moves_ purchases
   between app user ids. Programmatic re-reads use `syncPurchases`. Why account-linked purchases

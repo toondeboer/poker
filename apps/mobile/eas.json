@@ -21,6 +21,7 @@
     "preview": {
       "distribution": "internal",
       "env": {
+        "SENTRY_ALLOW_FAILURE": "true",
         "EXPO_USE_PRECOMPILED_MODULES": "0",
         "RCT_USE_PREBUILT_RNCORE": "0"
       }
@@ -28,6 +29,7 @@
     "production": {
       "autoIncrement": true,
       "env": {
+        "SENTRY_ALLOW_FAILURE": "true",
         "EXPO_USE_PRECOMPILED_MODULES": "0",
         "RCT_USE_PREBUILT_RNCORE": "0"
       }
