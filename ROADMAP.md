@@ -835,7 +835,7 @@ trace.
 
 ### ⬜ Sentry, for 1.2.3
 
-**The code is written (2026-12-17); nothing is sent until the DSN is in `app.json`.** Chosen over
+**The code is written and the project exists (2026-12-17); no build has been made with it yet.** Chosen over
 Crashlytics because it maps JavaScript errors to our source lines through Expo's tooling, and because it
 has an EU data region.
 
@@ -849,10 +849,11 @@ How it works:
 - A native crash does not pass through that file. It holds no text of ours, only the stack and the steps
   already cleaned.
 
+The project is `poker-timer` in the organization `tdb-labs-0z` (EU), with its DSN in `app.json`. **Keep
+"Prevent Storing of IP Addresses" on there:** the privacy policy says we do not keep them.
+
 **Still to do:**
 
-- ⬜ Create the project `poker-timer` in Sentry (organization `tdb-labs-0z`, EU), turn on "Prevent Storing
-  of IP Addresses", and put its DSN in `app.json` as `extra.sentryDsn`.
 - ⬜ Put a `SENTRY_AUTH_TOKEN` secret on EAS for `production` and `preview`. Without it a build works, but
   reports show unreadable code.
 - ⬜ **Send a deliberate test error from a release build on both platforms.** Done when it shows a readable
