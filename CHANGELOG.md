@@ -22,6 +22,13 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 - Tooling: CI builds the website on every pull request, and a newer push no longer cancels a run on
   `main` or a release branch.
 
+### Security
+
+- Dependencies: updates within the current version ranges that close 11 of 22 Dependabot alerts,
+  including the critical one (`cross-spawn`, `ws`, `semver`, `terser`, `node-forge`, `vitest`). All are
+  build and test tools, except `semver`, which the app only uses to compare its own version numbers. The
+  11 that stay open are listed in `ROADMAP.md`.
+
 ## [1.2.2] - 2026-12-15 — iOS & Android
 
 ### Release
