@@ -113,7 +113,7 @@ Mobile releases are batched on a short-lived branch per version, not shipped str
 
 - **What's live on mobile is the `v<version>` tag, not a branch.** Tags are immutable, so this can't
   drift; branch from `v<version>` for a hotfix (below). **`main` is the integration branch and the
-  _website's_ production branch** — the Vercel project deploys on every push to it (see
+  _website's_ production branch** — the `deploy-web` job in `ci.yml` puts the site on AWS after every push to it (see
   [README.md](./README.md#deploy)), so web and docs changes must land there to ship, and they ship
   continuously.
   - It used to be "`main` matches the App Store", which could never hold with the website deploying
@@ -154,7 +154,7 @@ Mobile releases are batched on a short-lived branch per version, not shipped str
   - **The one exception: web copy that describes an unreleased app targets the release branch.**
     The rule above exists so web _fixes_ aren't held hostage to App Store review. It does not
     follow that a landing page advertising features nobody can download yet should go to `main`,
-    where Vercel deploys it immediately. Point that PR at `release/<version>` instead and it goes
+    where it is deployed immediately. Point that PR at `release/<version>` instead and it goes
     live exactly when the release does — the RC merge at cutting step 8 is the deploy — instead of
     sitting open on a promise to remember. 1.2.0's website PR (#155) was held open this way for
     weeks before being retargeted. The cost is web files in the mobile RC diff, which is noise and

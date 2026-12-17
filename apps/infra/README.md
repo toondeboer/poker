@@ -56,10 +56,10 @@ permanently broken with no way to tell it the new address. The generated host st
 published as `ApiEndpointGenerated`, as a way back in if DNS or the certificate has a bad day) and
 must never be the one that ships.
 
-**The API sits beside the website, not beneath it, and that is not cosmetic.** `poker-timer.
-toondeboer.com` is served from Vercel, which publishes CAA records on the name it manages
-authorising Let's Encrypt, Google, GlobalSign and Sectigo — **and not Amazon**. CAA is inherited by
-every name below it, so ACM cannot issue for anything under that subtree. It fails after about two
+**The API sits beside the website, not beneath it, and that is not cosmetic.** While `poker-timer.
+toondeboer.com` was served from Vercel, the CAA records on that name authorised Let's Encrypt, Google,
+GlobalSign and Sectigo — **and not Amazon**. CAA is inherited by every name below it, so ACM could not
+issue for anything under that subtree, and cannot again if the site ever goes back. It fails after about two
 minutes with `Certificate validation failed with status: FAILED`, which reads exactly like a DNS
 propagation problem and is nothing of the sort: no amount of waiting fixes it. The apex has no CAA,
 so a name beside the site issues fine.
@@ -402,8 +402,8 @@ from the first deploy.
   credentials issuable at all**. Without the environment, the prod deploy cannot authenticate, gate
   or no gate.
   - **Not `production`.** GitHub environment names are case-insensitive and `Production` in this
-    repository belongs to Vercel, which deploys the website on every push to `main`. A required
-    reviewer there would gate the website, and the OIDC subject would carry the stored casing and
+    repository was created by Vercel for the website's deploys. A required reviewer there would have
+    gated the website, and the OIDC subject would carry the stored casing and
     not match the policy anyway. See `PRODUCTION_ENVIRONMENT` in `lib/deploymentStack.ts`.
 
 Until `AWS_ACCOUNT_ID` is set, the workflow's AWS steps skip themselves and only `cdk synth` runs.
@@ -705,21 +705,21 @@ are still the ones to read the bill with.
 `apps/web`, and CloudFront in front of it. The plan and the order of the steps are in
 [docs/plans/web-hosting.md](../../docs/plans/web-hosting.md).
 
-**Deployed on 2026-12-16 and on CloudFront's Free plan, but visitors still get the site from Vercel**,
-because DNS points there. The distribution is `E3Q46I2PIV34EN`, at `d26lggdk88qgdt.cloudfront.net`.
+**This is the live website**, on CloudFront's Free plan. The distribution is `E3Q46I2PIV34EN`, at
+`d26lggdk88qgdt.cloudfront.net`. Vercel still builds `main` too, as the way back, until it is removed.
 
 ```bash
 npm run diff:web-stack -w @poker/infra     # what would change
 npm run deploy:web-stack -w @poker/infra   # the bucket, CloudFront and the upload role
 npm run deploy:web                         # build the site and upload it, from the latest main
-npm run check:web -- --via <CloudFrontDomain>   # test the real name before the DNS switch
+npm run check:web -- --via <CloudFrontDomain>   # test AWS, wherever DNS points
 ```
 
 - **The stack is deployed by hand, the files by GitHub.** The `deploy-web` job in `ci.yml` uploads the
-  site after every push to `main`, once the variable `AWS_WEB_DEPLOY_ROLE` is set. Its role can only add
-  files to this bucket.
-- **The website's DNS record is not in the stack.** It is the switch between Vercel and AWS, so a
-  deploy must not be able to change it.
+  site after every push to `main`. Its role can only list and add files in this bucket. Removing the
+  repository variable `AWS_WEB_DEPLOY_ROLE` switches the job off.
+- **The website's DNS record is not in the stack.** It was the switch between Vercel and AWS, and
+  it is still changed by hand, so a deploy can never take the site offline.
 - **`webAclArn` in `cdk.json` is the firewall that the Free plan added.** Without it the next deploy
   tries to remove the firewall, which the plan does not allow. Its three rule sets only count and block
   nothing: keep it that way, or it could stop Google's crawlers or a store reviewer.

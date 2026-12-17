@@ -65,8 +65,8 @@ jobs:
       - name: Website export
         run: npm run export -w @poker/web
 
-  # Puts the website online. Off until AWS_WEB_DEPLOY_ROLE is set, which is part
-  # of the switch: docs/plans/web-hosting.md.
+  # Puts the website online. Only runs while the variable AWS_WEB_DEPLOY_ROLE is
+  # set; see "The website" in apps/infra/README.md.
   deploy-web:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_WEB_DEPLOY_ROLE != ''
     needs: ci

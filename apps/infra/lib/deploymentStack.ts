@@ -128,8 +128,8 @@ const titleCase = (value: string): string =>
  *
  * **Not `production`, and that is not a style choice.** GitHub environment
  * names are case-insensitive, and this repository already has a `Production`
- * environment — created by the Vercel integration, which deploys the website on
- * every push to `main`. Two things follow, and both were found by looking
+ * environment — created by the Vercel integration, which deployed the website on
+ * every push to `main` at the time. Two things follow, and both were found by looking
  * rather than by a deploy failing:
  *
  * 1. A required reviewer added to it would gate **the website**, which is

@@ -1,7 +1,7 @@
 # Plan: the website from Vercel to AWS
 
-**Status: steps 1 and 2 were done on 2026-12-16. The site runs on AWS next to Vercel, at
-`d26lggdk88qgdt.cloudfront.net`. DNS still points to Vercel; the switch (step 3) is next.** Each step marked 🔒
+**Status: steps 1 to 3 are done and the site is on AWS. Vercel stays on for two weeks as the way back
+(step 4), and then comes the clean-up (step 5).** Each step marked 🔒
 needs the owner's go-ahead at that moment.
 
 Why: the site promotes an app with purchases and is set up for AdSense, and Vercel's free plan is
