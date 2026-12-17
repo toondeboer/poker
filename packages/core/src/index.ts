@@ -116,6 +116,8 @@ export {
   hydrateTimerState,
 } from "./timer/timerMachine";
 export type { TimerMachineState } from "./timer/timerMachine";
+export { alertsToCancelOnReturn } from "./timer/roundEndAlerts";
+export type { ScheduledRoundEndAlert } from "./timer/roundEndAlerts";
 
 // Accounts
 export {

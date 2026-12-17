@@ -29,6 +29,12 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 - Tooling: CI builds the website on every pull request, and a newer push no longer cancels a run on
   `main` or a release branch.
 
+### Fixed
+
+- iOS: **the round-end notification no longer goes missing after you look at the app.** Returning to the
+  app during a round, or just opening Control Center, cancelled it, so the round ended without a sound
+  unless the app was open. Dismissing the round-end alert now also stops the notification from repeating.
+
 ### Security
 
 - Dependencies: updates within the current version ranges that close 11 of 22 Dependabot alerts,
