@@ -852,10 +852,12 @@ How it works:
 The project is `poker-timer` in the organization `tdb-labs-0z` (EU), with its DSN in `app.json`. **Keep
 "Prevent Storing of IP Addresses" on there:** the privacy policy says we do not keep them.
 
+EAS holds `SENTRY_AUTH_TOKEN` for `production` and `preview` (Sentry token `poker-eas`, which can only upload
+build files and releases). Without it a build works, but reports show unreadable code. The build also goes on
+when the upload fails, so look for that in its log.
+
 **Still to do:**
 
-- ⬜ Put a `SENTRY_AUTH_TOKEN` secret on EAS for `production` and `preview`. Without it a build works, but
-  reports show unreadable code.
 - ⬜ **Send a deliberate test error from a release build on both platforms.** Done when it shows a readable
   source line, and when a look at the raw report finds nothing the privacy policy doesn't name.
 - ⬜ Change the store privacy forms before submitting (see
