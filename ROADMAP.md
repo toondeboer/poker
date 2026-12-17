@@ -850,7 +850,9 @@ How it works:
   already cleaned.
 
 The project is `poker-timer` in the organization `tdb-labs-0z` (EU), with its DSN in `app.json`. **Keep
-"Prevent Storing of IP Addresses" on there:** the privacy policy says we do not keep them.
+two settings on there**, because the privacy policy depends on them: "Prevent Storing of IP Addresses", and
+the rule that removes `$user.geo.**`. Without that rule a native crash on the iPhone arrives with the city in
+it: the first setting does not cover that, and Sentry's iOS library loses the placeholder address we set.
 
 EAS holds `SENTRY_AUTH_TOKEN` for `production` and `preview` (Sentry token `poker-eas`, which can only upload
 build files and releases). Without it a build works, but reports show unreadable code. The build also goes on
@@ -862,10 +864,6 @@ invite code and player name were removed or never sent.
 
 **Still to do:**
 
-- ⬜ **Add a rule to the Sentry project that removes the location** (`[Remove] [Anything] from
-[$user.geo.**]`). A native crash on the iPhone arrived with the city in it: "Prevent Storing of IP
-  Addresses" does not cover that, and Sentry's iOS library loses the placeholder address we set. The privacy
-  policy says we derive no location, so this must be in place before the release.
 - ⬜ Repeat the test error on the TestFlight and Play builds, because EAS uploads the files there.
 - ⬜ Change the store privacy forms before submitting (see
   [STORE_LISTING.md](./STORE_LISTING.md#3-app-privacy-asc-and-data-safety-play)).
