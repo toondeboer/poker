@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlindLevel } from "@poker/core";
 import { useBlinds } from "@/src/contexts/BlindsContext";
+import { useEndOfGamePrompt } from "@/src/hooks/useEndOfGamePrompt";
 import { useUnsavedChangesGuard } from "@/src/hooks/useUnsavedChangesGuard";
 import { useKeyboardFocusScroll } from "@/src/hooks/useKeyboardFocusScroll";
 import {
@@ -57,6 +58,8 @@ export function BlindStructureScreen({
     isDraftDirty,
     draftChange,
   } = useBlinds();
+
+  const promptToRecordGame = useEndOfGamePrompt();
 
   const [footerHeight, setFooterHeight] = useState(0);
 
@@ -105,11 +108,18 @@ export function BlindStructureScreen({
         "The blinds change immediately. The running round keeps its remaining time.",
         [
           { text: "Cancel", style: "cancel" },
-          { text: "Jump", onPress: () => selectBlind(index) },
+          {
+            text: "Jump",
+            onPress: () => {
+              // Before the level changes: level 1 starts a new game.
+              if (index === 0) promptToRecordGame("startedOver");
+              selectBlind(index);
+            },
+          },
         ],
       );
     },
-    [selectBlind],
+    [selectBlind, promptToRecordGame],
   );
 
   const handleReset = useCallback(() => {

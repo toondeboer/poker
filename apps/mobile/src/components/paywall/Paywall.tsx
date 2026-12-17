@@ -67,11 +67,10 @@ const PRO_FEATURES = [
  * reading of a subscription is that everything it unlocks stops when it stops,
  * which is the opposite of what happens.
  *
- * **Saying so costs nothing, and that is a pricing decision rather than a kind
- * one.** One month of Club is a permanent Pro, so advertising it invites
- * subscribe-and-cancel — except Pro and the Club monthly are deliberately the
- * same price, so that route costs exactly what buying Pro costs and there is no
- * arbitrage to invite. `ROADMAP.md` carries that reasoning next to the prices.
+ * **Saying so is a pricing decision rather than a kind one.** One month of Club
+ * is a permanent Pro, so advertising it invites subscribe-and-cancel. That was
+ * free while both cost €2.99; once Pro is €6.99 it is the cheaper route, and
+ * that is accepted. `ROADMAP.md` carries the reasoning next to the prices.
  *
  * **Worded "stays unlocked even if you cancel", never "Pro for life"** — the
  * second reads as a lifetime-licence claim, which is a different promise and a
@@ -120,10 +119,23 @@ export function Paywall({
   visible,
   onClose,
   focus = "pro",
+  adNext = false,
+  onClosed,
 }: {
   visible: boolean;
   onClose: () => void;
   focus?: PaywallFocus;
+  /**
+   * **Opened in front of a full-screen ad, as the "go ad-free" offer.** The
+   * heading says an ad plays next and what removes it, and the way out says
+   * where it leads: "Continue to ad". Everything else is the ordinary Pro
+   * paywall — the same price, the same trial and its disclosures — so the offer
+   * can never say something the paywall does not. See
+   * `useRoundChangeInterstitial`.
+   */
+  adNext?: boolean;
+  /** Passed to {@link Sheet}: the sheet has finished closing. */
+  onClosed?: () => void;
 }) {
   const {
     isPremium,
@@ -537,11 +549,35 @@ export function Paywall({
     </TouchableOpacity>
   );
 
+  const closeButton = (
+    <TouchableOpacity
+      style={[styles.closeButton, adNext && styles.footerButton]}
+      onPress={onClose}
+    >
+      <Text style={styles.closeText}>
+        {/* As the ad-free offer, a trial started here counts as done too:
+            there is no ad left to continue to. */}
+        {holdsPro || (adNext && isPremium)
+          ? "Done"
+          : adNext
+            ? "Continue to ad"
+            : "Maybe later"}
+      </Text>
+    </TouchableOpacity>
+  );
+
   return (
     <Sheet
       visible={visible}
       onClose={onClose}
+      onClosed={onClosed}
       gestureDismissible={false}
+      // **As the ad-free offer, the way on is pinned below the scroller.** The
+      // Pro card alone fills a phone, so at the end of the content "Continue to
+      // ad" was below the fold: a host mid-game would have had to scroll to
+      // find the way back to their timer, which is an exit hidden on purpose
+      // in all but intent.
+      footer={adNext ? closeButton : undefined}
       // **As tall as it can safely be**, which is what a number this high means:
       // `Sheet` clamps it to the room left below the status bar, so the height is
       // decided by the device rather than by a ratio tuned against one phone. Two
@@ -549,11 +585,15 @@ export function Paywall({
       // be scrolled to — but there is no reason to stop short of what fits.
       maxContentHeightRatio={0.95}
     >
-      <Text style={styles.title}>Poker Blinds Buzzer</Text>
+      <Text style={styles.title}>
+        {adNext && !isPremium ? "An ad plays next" : "Poker Blinds Buzzer"}
+      </Text>
       <Text style={styles.subtitle}>
-        {showClub && !clubCollapsed
-          ? "Two separate purchases. Pro is paid once; Club renews and covers the sharing."
-          : "One-time unlock. Yours forever."}
+        {adNext && !isPremium
+          ? "Go ad-free for good with Pro: paid once, nothing to renew."
+          : showClub && !clubCollapsed
+            ? "Two separate purchases. Pro is paid once; Club renews and covers the sharing."
+            : "One-time unlock. Yours forever."}
       </Text>
 
       {/* **The one somebody asked for comes first.** Order is the emphasis that
@@ -584,11 +624,7 @@ export function Paywall({
 
       {error && <Text style={styles.error}>{error}</Text>}
 
-      <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-        <Text style={styles.closeText}>
-          {holdsPro ? "Done" : "Maybe later"}
-        </Text>
-      </TouchableOpacity>
+      {adNext ? null : closeButton}
     </Sheet>
   );
 }
@@ -744,5 +780,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   closeButton: { paddingVertical: space.sm, alignItems: "center" },
+  // A sheet's footer is a row, so without this the button is only as wide as
+  // its label and hugs the left edge.
+  footerButton: { flex: 1 },
   closeText: { ...text.label, fontSize: 16, color: colors.textLabel },
 });

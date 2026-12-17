@@ -13,7 +13,12 @@ import { SystemBars } from "react-native-edge-to-edge";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { formatTime, SITE_URL, SHARE_MESSAGE } from "@poker/core";
+import {
+  formatTime,
+  nextBlindIndex,
+  SITE_URL,
+  SHARE_MESSAGE,
+} from "@poker/core";
 import { useBlinds } from "@/src/contexts/BlindsContext";
 import { useTimer } from "@/src/contexts/TimerContext";
 import { isTabletWidth } from "@/src/theme";
@@ -21,6 +26,7 @@ import { useRouter } from "expo-router";
 import { TimerExpirationAlert } from "./TimerExpirationAlert";
 import { BannerAdSlot } from "./ads/BannerAdSlot";
 import { useRoundChangeInterstitial } from "@/src/hooks/useRoundChangeInterstitial";
+import { Paywall } from "@/src/components/paywall/Paywall";
 import { useAppReady } from "./AppReadyGate";
 import { useEndOfGamePrompt } from "@/src/hooks/useEndOfGamePrompt";
 
@@ -72,18 +78,40 @@ export default function PokerTimer() {
     handleNextBlinds,
   } = useTimer();
 
-  const withRoundChangeAd = useRoundChangeInterstitial();
+  const {
+    withRoundChangeAd,
+    roundReset,
+    freshRoundStarted,
+    onAlertClosed,
+    adFreeOffer,
+    alertBlocked,
+  } = useRoundChangeInterstitial({ alertShowing: showTimerAlert });
+
+  // A full, paused clock: starting it is a new round rather than a resumed one,
+  // and resetting it ends nothing.
+  const clockIsFresh = paused && timeLeft === timerDuration;
+
+  const handleStartPause = () => {
+    if (clockIsFresh) {
+      freshRoundStarted(currentBlindIndex);
+    }
+    togglePause();
+  };
 
   const { revealed, reportContentSettled } = useAppReady();
   const promptToRecordGame = useEndOfGamePrompt();
 
-  // Read the level *before* resetting. Reset only clears the round timer, so
-  // this happens to survive it — but relying on that would make the prompt
-  // depend on a detail of the timer that has nothing to do with it.
   const handleReset = () => {
-    const blindsProgressed = currentBlindIndex > 0;
     resetTimer();
-    promptToRecordGame(blindsProgressed);
+    if (!clockIsFresh) roundReset(currentBlindIndex);
+    // Never on top of an ad: this prompt is Pro only, and Pro has no ads.
+    promptToRecordGame("reset");
+  };
+
+  const handlePrevious = () => {
+    // Back to level 1: asked first, because arriving there starts a new game.
+    if (currentBlindIndex === 1) promptToRecordGame("startedOver");
+    decreaseBlinds();
   };
   const convergedRef = useRef(false);
   const [scale, setScale] = useState(() => lastConvergedScale ?? 1);
@@ -284,22 +312,24 @@ export default function PokerTimer() {
                 </View>
               </View>
 
-              {/* Next Blinds Preview */}
-              {nextBlindLevel && (
-                <View
+              {/* Next Blinds Preview. Also there on the last level, with the same
+                  two lines: without it the card got shorter, and the whole
+                  screen re-centred and rescaled around the gap. */}
+              <View
+                style={[
+                  styles.nextBlindsCard,
+                  { padding: g(16), marginBottom: g(24) },
+                ]}
+              >
+                <Text
                   style={[
-                    styles.nextBlindsCard,
-                    { padding: g(16), marginBottom: g(24) },
+                    styles.nextBlindsTitle,
+                    { fontSize: s(14), marginBottom: g(8) },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.nextBlindsTitle,
-                      { fontSize: s(14), marginBottom: g(8) },
-                    ]}
-                  >
-                    Next Level
-                  </Text>
+                  {nextBlindLevel ? "Next Level" : "Last Level"}
+                </Text>
+                {nextBlindLevel ? (
                   <View style={styles.nextBlindsRow}>
                     <Text style={[styles.nextBlindsText, { fontSize: s(14) }]}>
                       SB: {nextBlindLevel.small}
@@ -308,8 +338,19 @@ export default function PokerTimer() {
                       BB: {nextBlindLevel.big}
                     </Text>
                   </View>
-                </View>
-              )}
+                ) : (
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.nextBlindsText,
+                      styles.lastLevelText,
+                      { fontSize: s(14) },
+                    ]}
+                  >
+                    The blinds stay here
+                  </Text>
+                )}
+              </View>
 
               {/* Timer Controls */}
               <View style={[styles.timerControls, { marginBottom: g(24) }]}>
@@ -325,7 +366,7 @@ export default function PokerTimer() {
                         : "#F59E0B",
                     },
                   ]}
-                  onPress={togglePause}
+                  onPress={handleStartPause}
                 >
                   <Ionicons
                     name={paused ? "play" : "pause"}
@@ -361,7 +402,7 @@ export default function PokerTimer() {
                     { paddingVertical: s(12) },
                     currentBlindIndex === 0 && styles.disabledButton,
                   ]}
-                  onPress={decreaseBlinds}
+                  onPress={handlePrevious}
                   disabled={currentBlindIndex === 0}
                 >
                   <Ionicons name="chevron-down" size={s(20)} color="white" />
@@ -424,12 +465,24 @@ export default function PokerTimer() {
 
       {/* Timer Expiration Alert */}
       <TimerExpirationAlert
-        visible={showTimerAlert}
+        visible={showTimerAlert && !alertBlocked}
         currentLevel={currentBlindIndex + 1}
         nextBlindLevel={nextBlindLevel}
         missedRounds={missedRounds}
-        onDismiss={withRoundChangeAd(dismissTimerAlert)}
-        onNextBlinds={withRoundChangeAd(handleNextBlinds)}
+        onDismiss={withRoundChangeAd(dismissTimerAlert, null)}
+        onNextBlinds={withRoundChangeAd(
+          handleNextBlinds,
+          nextBlindIndex(currentBlindIndex, blindLevels),
+        )}
+        onClosed={onAlertClosed}
+      />
+
+      {/* The "go ad-free" offer before the first full-screen ad of a launch. */}
+      <Paywall
+        visible={adFreeOffer.visible}
+        onClose={adFreeOffer.onClose}
+        onClosed={adFreeOffer.onClosed}
+        adNext
       />
     </View>
   );
@@ -544,6 +597,9 @@ const styles = StyleSheet.create({
   nextBlindsText: {
     fontSize: 14,
     color: "#2563EB",
+  },
+  lastLevelText: {
+    textAlign: "center",
   },
 
   // Timer Controls
