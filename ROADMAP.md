@@ -809,8 +809,8 @@ judgement call and should be read as one.
 
 ## ⬜ Move the website from Vercel to AWS
 
-**Plan: [docs/plans/web-hosting.md](./docs/plans/web-hosting.md). The site is on AWS. What is left is the
-clean-up, two weeks after the switch.**
+**Plan: [docs/plans/web-hosting.md](./docs/plans/web-hosting.md). The site is on AWS since 2026-12-17.
+What is left is the clean-up, from 2026-12-31.**
 
 The site promotes an app with purchases and is set up for AdSense, and Vercel's free plan is for
 non-commercial use only. It moved to a private S3 bucket behind CloudFront's Free plan, as Bench

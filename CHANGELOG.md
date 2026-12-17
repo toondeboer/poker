@@ -9,6 +9,19 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ## [Unreleased]
 
+### Changed
+
+- Website: **served from AWS instead of Vercel since 2026-12-17**, at the same address, because Vercel's
+  free plan is for non-commercial use only. It is now a static export in a private S3 bucket behind
+  CloudFront (the `PokerWeb` stack). Every push to `main` deploys it once CI passes, and
+  `npm run check:web` checks every address the stores, AdMob, AdSense and Google depend on.
+
+- Website: the logo and screenshots are much smaller files (2.1 MB down to 0.2 MB), and the privacy
+  policy says that Amazon CloudFront delivers the website.
+
+- Tooling: CI builds the website on every pull request, and a newer push no longer cancels a run on
+  `main` or a release branch.
+
 ## [1.2.2] - 2026-12-15 — iOS & Android
 
 ### Release

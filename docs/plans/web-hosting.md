@@ -1,7 +1,7 @@
 # Plan: the website from Vercel to AWS
 
-**Status: steps 1 to 3 are done and the site is on AWS. Vercel stays on for two weeks as the way back
-(step 4), and then comes the clean-up (step 5).** Each step marked 🔒
+**Status: steps 1 to 3 are done and the site is on AWS since 2026-12-17. Vercel stays on as the way back
+until 2026-12-31 (step 4), and then comes the clean-up (step 5).** Each step marked 🔒
 needs the owner's go-ahead at that moment.
 
 Why: the site promotes an app with purchases and is set up for AdSense, and Vercel's free plan is
