@@ -74,6 +74,14 @@ Versions are the ones current that day.
 - **React 19.2.3 → 19.3.0**, in `apps/web` and `apps/mobile` together (see `CLAUDE.md`).
 - **Never run `expo prebuild` without `--no-clean` from SDK 57 on.** It now deletes and regenerates
   `ios` and `android` by default, and ours hold hand-written code.
+- **It fixes a memory regression that 1.2.2 has.** `expo-doctor` says Hermes V1 in SDK 56 is affected,
+  and that the fix needs SDK 57 with `expo` 57.0.9 or later.
+- **Check the 11 Dependabot alerts left open on 2026-12-17.** None could be reached by an outsider in
+  what we ship, and none has a fix within our version ranges:
+  - `decode-uri-component` is in the app through `expo-router`, but links are read by Expo's own code,
+    which doesn't use it. Fixed in `expo-router` 58.
+  - `image-size`, `zod`, `glob` and `minimatch` are build tools. `uuid` is too, and is left on purpose
+    (see `CLAUDE.md`).
 - **Expected to keep working:** `RNLiveActivity` and `RNForegroundService`, because React Native 0.88
   still loads old-style native modules. Keep the `guardReactLifecycle` overrides: the
   `requireNonNull` calls they guard against are still there.
