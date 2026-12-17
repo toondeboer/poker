@@ -835,7 +835,7 @@ trace.
 
 ### ⬜ Sentry, for 1.2.3
 
-**The code is written and the project exists (2026-12-17); no build has been made with it yet.** Chosen over
+**Built and tested with local release builds on 2026-12-17.** Chosen over
 Crashlytics because it maps JavaScript errors to our source lines through Expo's tooling, and because it
 has an EU data region.
 
@@ -856,10 +856,17 @@ EAS holds `SENTRY_AUTH_TOKEN` for `production` and `preview` (Sentry token `poke
 build files and releases). Without it a build works, but reports show unreadable code. The build also goes on
 when the upload fails, so look for that in its log.
 
+Tested: a logged error, a rejected promise, a broken screen and a native crash, on an Android emulator and
+an iPhone simulator. All arrived, JavaScript errors with our own file and line, and a fake email address,
+invite code and player name were removed or never sent.
+
 **Still to do:**
 
-- ⬜ **Send a deliberate test error from a release build on both platforms.** Done when it shows a readable
-  source line, and when a look at the raw report finds nothing the privacy policy doesn't name.
+- ⬜ **Add a rule to the Sentry project that removes the location** (`[Remove] [Anything] from
+  [$user.geo.**]`). A native crash on the iPhone arrived with the city in it: "Prevent Storing of IP
+  Addresses" does not cover that, and Sentry's iOS library loses the placeholder address we set. The privacy
+  policy says we derive no location, so this must be in place before the release.
+- ⬜ Repeat the test error on the TestFlight and Play builds, because EAS uploads the files there.
 - ⬜ Change the store privacy forms before submitting (see
   [STORE_LISTING.md](./STORE_LISTING.md#3-app-privacy-asc-and-data-safety-play)).
 

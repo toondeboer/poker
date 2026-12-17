@@ -605,8 +605,8 @@ declares exactly three third-party SDKs that collect anything — `react-native-
   Data_. Both: App Functionality, not linked to the user, not used for tracking.
 - **Play Console → Data safety:** under _App info and performance_, tick _Crash logs_ and _Diagnostics_.
   Both: collected, not shared, not optional, for App functionality. Not "shared", because Sentry
-  processes them on our behalf, which Google's form calls a service provider. The random installation
-  number falls under _Device or other IDs_, which is already declared for App functionality.
+  processes them on our behalf, which Google's form calls a service provider. The code for
+  this app on the phone falls under _Device or other IDs_, which is already declared for App functionality.
 
 The privacy policy's "Crash Reports" section goes live with the release, because the website deploys when
 the release branch merges. What a report may contain is decided in

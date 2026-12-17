@@ -44,7 +44,9 @@ export function startCrashReporting() {
     beforeSend: (event) => scrubReport(event),
   });
   // Sentry derives a place from the sender's address. This placeholder prevents
-  // that for native crashes too, which skip `beforeSend`.
+  // that for native crashes on Android, which skip `beforeSend`. The iOS library
+  // loses it (`convertUser` in sentry-cocoa 9.29.3), so only the project's rule
+  // that removes `$user.geo.**` prevents it there.
   Sentry.setUser({ ip_address: "0.0.0.0" });
 }
 

@@ -7,6 +7,7 @@ import {
 } from "react-native-safe-area-context";
 import type { ErrorBoundaryProps } from "expo-router";
 import * as Notifications from "expo-notifications";
+import { SystemBars } from "react-native-edge-to-edge";
 import { clearForRecovery } from "@poker/core";
 import { asyncStorageAdapter } from "@/src/services/storageAdapter";
 import { liveActivityService } from "@/src/services/LiveActivityService";
@@ -98,6 +99,8 @@ function RecoveryScreen({ error, retry }: ErrorBoundaryProps) {
 
   return (
     <View style={styles.container}>
+      {/* This screen replaces the layout, and the layout's own SystemBars. */}
+      <SystemBars style="light" />
       <ScrollView
         contentContainerStyle={[
           styles.content,

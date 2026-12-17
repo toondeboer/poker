@@ -334,12 +334,12 @@ const PrivacyPolicy: React.FC = () => {
               </li>
               <li>
                 The type of device, the version of its system and of the app,
-                and technical details such as free memory, language and time
-                zone
+                and technical details such as free memory, battery level, kind
+                of network, language and time zone
               </li>
               <li>
-                A random number for this installation of the app, which changes
-                if you reinstall it
+                A code for this app on your phone. It shows that two reports
+                came from the same phone, not whose phone it is
               </li>
             </ul>
           </div>
