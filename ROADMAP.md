@@ -22,8 +22,11 @@ included**. 1.2.2 was accepted and does not need it.
 
 **It is not just a newer Xcode.** An app built with the iOS 27 SDK that has not adopted UIKit's
 scene-based life cycle [fails to launch](https://developer.apple.com/forums/thread/813300) (Apple
-staff). Ours has not: `AppDelegate.swift` creates the window itself, and `Info.plist` has no
-`UIApplicationSceneManifest`.
+staff). 1.2.2 has not adopted it.
+
+**Where it stands (2026-12-17):** the step to SDK 57 is written on `release/1.2.3`, with the scene life
+cycle adopted by hand. Typecheck, lint, tests and both JavaScript bundles pass. **No native build has
+been made of it yet**, so neither the scene change nor Android is proven. SDK 58 has not been started.
 
 - **The route is Expo SDK 56 → 58**, which is
   [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Every native
@@ -63,17 +66,15 @@ Versions are the ones current that day.
   the same change.
 - **The scene change**, following
   [Expo's guide](https://github.com/expo/fyi/blob/main/ios-scene-lifecycle.md):
-  - Add `SceneDelegate.swift` to the app target (not the widget) and a `UIApplicationSceneManifest`
-    to `Info.plist`.
-  - In `AppDelegate.swift`, conform to `ExpoReactNativeFactoryProvider`, and remove the window, the
-    `startReactNative` call and the manual `RCTLinkingManager` calls. Left in, those can deliver a
-    link twice.
+  - Written with SDK 57: `AppDelegate.swift` conforms to `ExpoReactNativeFactoryProvider` and no longer
+    makes the window, and `Info.plist` names Expo's own `EXExpoAppSceneDelegate`.
+  - For 58: add `SceneDelegate.swift` to the app target (not the widget), name it in `Info.plist`
+    instead, and remove the manual `RCTLinkingManager` calls. Expo 57 and 58 already stop those from
+    delivering a link twice, so this is tidying.
 - **Android:** our Gradle wrapper is 8.13 and Expo's SDK 58 template uses 9.4.1, with `compileSdk` 37. Expect build errors here. R8 is already on for our release builds.
 - **Node 22.13 or later.** CI runs Node 20 in `ci.yml` and `infra.yml`, and the root `engines` field
   says `>=20`.
 - **React 19.2.3 → 19.3.0**, in `apps/web` and `apps/mobile` together (see `CLAUDE.md`).
-- **Never run `expo prebuild` without `--no-clean` from SDK 57 on.** It now deletes and regenerates
-  `ios` and `android` by default, and ours hold hand-written code.
 - **It fixes a memory regression that 1.2.2 has.** `expo-doctor` says Hermes V1 in SDK 56 is affected,
   and that the fix needs SDK 57 with `expo` 57.0.9 or later.
 - **Check the 11 Dependabot alerts left open on 2026-12-17.** None could be reached by an outsider in

@@ -458,6 +458,9 @@ Mobile releases are batched on a short-lived branch per version, not shipped str
   dep or `@poker/core`, check `watchFolders`/`nodeModulesPaths` there.
 - **Mobile is a bare Expo workflow** — `apps/mobile/ios` and `apps/mobile/android` are committed.
   App-config/native changes need `expo prebuild` (+ `npm run pods`); EAS builds the committed projects.
+  - **Only through `npm run prebuild -w @poker/mobile`, never a bare `expo prebuild`.** Since SDK 57 the
+    bare command deletes and regenerates both folders, and ours hold hand-written code. The script
+    passes `--no-clean`.
 - **The floating gear-icon-in-a-circle in the top corner of every screen on a dev-client build is
   Expo's own dev-menu trigger** (`expo-dev-client`/`expo-dev-menu`), not app UI — it doesn't exist
   in the app's source and never ships in a release build. Ignore it when reviewing screenshots or
