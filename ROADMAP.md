@@ -25,8 +25,12 @@ scene-based life cycle [fails to launch](https://developer.apple.com/forums/thre
 staff). 1.2.2 has not adopted it.
 
 **Where it stands (2026-12-17):** the step to SDK 57 is written on `release/1.2.3`, with the scene life
-cycle adopted by hand. Typecheck, lint, tests and both JavaScript bundles pass. **No native build has
-been made of it yet**, so neither the scene change nor Android is proven. SDK 58 has not been started.
+cycle adopted by hand. Built locally with Xcode 27.3 and run on an iOS 27 simulator and an Android 17
+emulator. Working on iOS: the timer, join links (app open and closed), the round-end notification, the
+Live Activity, the consent form and full-screen ads. Working on Android: the timer, a join link with the
+app open, the foreground service and its round-end alert, and banners. **Not tested yet:** Android's
+join link with the app closed, its consent form and full-screen ads, any purchase, a release build, and
+real phones. SDK 58 has not been started.
 
 - **The route is Expo SDK 56 → 58**, which is
   [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Every native
@@ -44,10 +48,6 @@ been made of it yet**, so neither the scene change nor Android is proven. SDK 58
 - **Do this before Sentry** (below), so Sentry's native module is added once, to the new SDK.
 - Apple's other April 2027 rule, a minimum of iOS 15, is already met: the app requires 16.4.
 
-**Local iOS builds may be fixable sooner.** The `expo-modules-jsi` compile error described in
-`CLAUDE.md` is fixed upstream in 56.0.13 (2026-08-28), within SDK 56. Untried here, and it does not
-solve the launch problem above.
-
 ### What SDK 58 needs from us — checked 2026-12-14
 
 Read from the published packages, changelogs and migration guides. **Nothing has been built yet.**
@@ -58,7 +58,9 @@ Versions are the ones current that day.
 - **AdMob 16.3.4 → 17.6.0, and this one is required.** Version 16 presents from
   `delegate.window`, which crashed the consent form under the scene life cycle
   ([#908](https://github.com/invertase/react-native-google-mobile-ads/issues/908)). Version 17.6.0
-  needs React Native 0.86 or later.
+  needs React Native 0.86 or later. With SDK 57 the crash did not appear: version 16 showed the form,
+  banners and full-screen ads on the simulator, probably because Expo's scene delegate
+  sets `delegate.window`.
 - **`useUnsavedChangesGuard` must move to `usePreventRemove`.** Expo Router 58
   [removes `beforeRemove`](https://docs.expo.dev/router/migrate/sdk-57-to-58/), and our listener is
   cast with `as never`, so the typecheck cannot catch it: the "Unapplied changes" dialog would just
@@ -122,6 +124,21 @@ Manager, which can wait until after 1.2.3.
   screen and its error states is new surface in a candidate whose pass is nearly finished. When it
   is built, mind that an account confirmed administratively is `email_verified: false` and Cognito
   will refuse to send to it at all — a failure that reads exactly like broken mail.
+
+- ⬜ **iOS: the round-end notification is lost after you return to the app once.** Found 2026-12-17 and
+  confirmed on 1.2.2, so it is live. `useTimerNotification` clears every notification when the app
+  comes to the front, the scheduled ones included, and `TimerContext` only schedules them on Start,
+  resume, a level change or a remote change. So: start a round, leave, look at the app, leave again,
+  and the round ends in silence. Closing and reopening the app mid-round does the same. The Live
+  Activity keeps counting, but makes no sound. Android is not affected, because its foreground service
+  raises the alert. The fix is to clear only the notifications already shown, or to schedule them again
+  for a round that is still running.
+
+- ⬜ **iOS: "Keep editing" can close the blind editor anyway.** Found 2026-12-17, the same on 1.2.2. With
+  the editor opened directly by a link, the header's back button closes it before the "Unapplied
+  changes" dialog shows, and "Keep editing" leaves you on the timer. The draft is kept. React Native
+  logs "removed natively but didn't get removed from JS state". Not tested with the editor opened from
+  Settings. `usePreventRemove`, below, is the likely fix for this too.
 
 - ⬜ **Swipe-back does nothing in the blind editor while a draft is unapplied (iOS).** The 1.2.0 fix
   for D6 turns the gesture off rather than making it work: `useUnsavedChangesGuard` sets
