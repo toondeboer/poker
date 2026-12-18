@@ -949,10 +949,6 @@ blocks a review; all of it is what a person sees before deciding to install.
 - ⬜ **Leaderboard dates use `toLocaleDateString()`**, and Hermes' Intl support on Android is
   uneven — the format may differ from iOS or from what the locale implies. It won't crash. If it
   reads badly on a device, a fixed format is the fallback.
-- ⬜ **Sitting out is dead code.** `GameContext` exposes `toggleSittingOut` and `@poker/core`
-  implements and tests `sitOut`, but no component calls it — there is no control anywhere in the
-  dealer UI. Either wire it up or delete the path; until then a player who leaves is unseated and a
-  new game started.
 
 ## Parked: Live Activity / foreground service controls
 

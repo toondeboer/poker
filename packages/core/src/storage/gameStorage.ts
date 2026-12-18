@@ -153,7 +153,6 @@ export function createGameStorage(storage: StorageAdapter): GameStorage {
           if (!isObject(seat)) return null;
           if (typeof seat.playerId !== "string") return null;
           if (!setup.players.includes(seat.playerId)) return null;
-          if (typeof seat.sittingOut !== "boolean") return null;
         }
 
         // Both are optional — a session between hands has neither — but a
