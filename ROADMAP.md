@@ -59,16 +59,6 @@ notifications, the consent form and ads all worked in it.
 
 ## Carried into 1.2.3 — still open from the 1.2.0 release review
 
-- 🟡 **A Live Activity outlives the round that started it, and there is no Stop control.** Found on
-  the 1.2.0 TestFlight pass of §6. Reset leaves the card on the Lock Screen, and there is no Stop
-  button anywhere to clear it — swiping it away by hand is the only way. **Accepted for 1.2.0**: a
-  stale card is untidy rather than misleading, since it stops counting, and the cost of dismissing
-  it is one swipe.
-
-  Worth pairing with the existing decision that the Live Activity carries **no Pause/Resume/Stop
-  buttons** — that was built and then pulled, and this is the other half of the same gap: nothing on
-  the card controls the timer, and nothing in the app clears the card.
-
 - ⬜ **There is no "notifications are off" card on iOS, and `hasPermission` is hard-coded `true`
   there.** Raised while running §6 on TestFlight, where the card's absence is _correct_ and the row
   passes — `NotificationsBlockedCard` returns `null` off Android by design.

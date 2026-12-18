@@ -39,6 +39,37 @@ class LiveActivityService {
     return run;
   }
 
+  /**
+   * Set by {@link endActivity}: the player pressed Reset (or the error screen
+   * cleared the round), so no card should exist until a round runs again.
+   *
+   * **The queue alone cannot give that.** Reset changes the timer state, and
+   * `useLiveActivitySync` answers every change by drawing the current state,
+   * so it drew a fresh paused card straight after the old one was ended. That
+   * card then sat on the Lock Screen at full time with nothing to clear it.
+   * Starting the next round clears this flag and brings the card back.
+   */
+  private endedByPlayer = false;
+
+  /**
+   * How many times {@link endActivity} has run. An update remembers the count
+   * from when it was asked for, so one that was already on its way when Reset
+   * came can tell that it is out of date.
+   */
+  private endCount = 0;
+
+  /**
+   * Whether this update should draw nothing.
+   *
+   * Checked as late as possible, just before the native call: an update asked
+   * for before a Reset is out of date, and a paused one after it stays hidden
+   * until a round runs.
+   */
+  private heldBack(state: PokerTimerState, askedAt: number): boolean {
+    if (askedAt !== this.endCount) return true;
+    return this.endedByPlayer && state.paused;
+  }
+
   constructor() {
     // Live Activities require iOS 16.1+
     this.isIOSSupported =
@@ -77,13 +108,17 @@ class LiveActivityService {
     shouldAlertOnExpiry: boolean,
     soundPackId: SoundPackId = DEFAULT_SOUND_PACK_ID,
   ): Promise<string | null> {
+    const askedAt = this.endCount;
+    // A round is running again, so the card may come back.
+    if (!state.paused) this.endedByPlayer = false;
     if (Platform.OS === "ios") {
-      return this.enqueue(() => this.handleiOSLiveActivity(state));
+      return this.enqueue(() => this.handleiOSLiveActivity(state, askedAt));
     } else if (Platform.OS === "android") {
       return this.handleAndroidForegroundService(
         state,
         shouldAlertOnExpiry,
         soundPackId,
+        askedAt,
       );
     }
 
@@ -93,6 +128,7 @@ class LiveActivityService {
 
   private async handleiOSLiveActivity(
     state: PokerTimerState,
+    askedAt: number,
   ): Promise<string | null> {
     if (!this.isIOSSupported) {
       logger.warn("Live Activities not supported on this device");
@@ -105,6 +141,9 @@ class LiveActivityService {
         logger.warn("Live Activities are not enabled");
         return null;
       }
+      // Safe to check here despite the awaits after it: this whole function
+      // runs inside the queue, so `endActivity` cannot run in between.
+      if (this.heldBack(state, askedAt)) return null;
 
       // Convert to the format expected by Swift
       const activityData: LiveActivityData = {
@@ -171,6 +210,7 @@ class LiveActivityService {
     state: PokerTimerState,
     shouldAlertOnExpiry: boolean,
     soundPackId: SoundPackId,
+    askedAt: number,
   ): Promise<string | null> {
     try {
       const enabled = await this.isEnabled();
@@ -202,6 +242,9 @@ class LiveActivityService {
 
       // Check if service is already running
       const isRunning = await ForegroundService.isServiceRunning();
+      // After the last await on purpose: Android's path is not queued, so a
+      // Reset that lands during those awaits must still win.
+      if (this.heldBack(state, askedAt)) return null;
 
       if (isRunning) {
         // Update existing service
@@ -237,6 +280,9 @@ class LiveActivityService {
   }
 
   async endActivity(): Promise<void> {
+    // Before anything is awaited, so an update already on its way sees it.
+    this.endedByPlayer = true;
+    this.endCount += 1;
     if (Platform.OS === "ios") {
       if (!this.isIOSSupported) {
         return;
