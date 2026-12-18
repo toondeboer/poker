@@ -60,6 +60,9 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   "Timer Finished!" notification now arrives quietly in the notification list while an ad is open,
   still with its sound and vibration, instead of as a banner across the top of the screen.
 
+- Leaderboard: **dates read "3 Sep 2026" on every phone.** They followed the phone's region, so the
+  same day could read 3/9 on one phone and 9/3 on another.
+
 - The clock and battery icons at the top stay white on every screen. They could turn black on a dark
   background, for example after opening the app through a shared link on Android.
 

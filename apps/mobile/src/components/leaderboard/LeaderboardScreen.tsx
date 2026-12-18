@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import {
   boardIsVisible,
+  formatDay,
   formatPlace,
   formatStandingsSummary,
   playerNameRejection,
@@ -546,7 +547,7 @@ export function LeaderboardScreen() {
           <CardContent>
             <View style={styles.list}>
               {results.slice(0, 10).map((result) => {
-                const when = new Date(result.playedAt).toLocaleDateString();
+                const when = formatDay(result.playedAt);
                 const winner = players.find(
                   (player) =>
                     player.id ===
