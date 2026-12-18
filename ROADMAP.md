@@ -59,12 +59,10 @@ notifications, the consent form and ads all worked in it.
 
 ## Carried into 1.2.3 — still open from the 1.2.0 release review
 
-- ⬜ **Android: the round-end heads-up blocks an open full-screen ad's ✕.** Found on 1.2.2's
-  candidate 2 emulator pass and accepted for 1.2.2 (it needs a round to end while an ad is up, and
-  Back still closes the ad). The app already knows when an ad is open (the interstitial's OPENED
-  and CLOSED events in `services/interstitial.ts`), so the fix is to post that one notification
-  without a heads-up — or not at all — while an ad is showing; the round-end alert is waiting when
-  the ad closes either way. Verify on an emulator with short levels, as in `RELEASE_TESTING.md` §16.
+- 🚧 **Android: the round-end heads-up blocks an open full-screen ad's ✕.** Fixed on
+  `fix/android-alert-over-ad`: while an ad is open, the service posts its alert on the quiet channel,
+  without the heads-up or full-screen intent, and keeps the sound and vibration. Verify in a native build
+  with short levels, as in `RELEASE_TESTING.md` §16, then delete this item.
 
 - ⬜ **There is no password reset, and this file assumed there was.** Found on the 1.2.0 TestFlight
   pass of §14, by looking for the button. `cognitoAuthProvider` has no `forgotPassword` or

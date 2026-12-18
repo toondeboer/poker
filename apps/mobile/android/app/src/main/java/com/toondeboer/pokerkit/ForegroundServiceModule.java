@@ -196,6 +196,15 @@ public class ForegroundServiceModule extends ReactContextBaseJavaModule {
         }
     }
 
+    /**
+     * A full-screen ad is open (or has closed). While it is, a round-end alert
+     * must not cover the ad's close button: see showAlertNotification.
+     */
+    @ReactMethod
+    public void setAdShowing(boolean showing) {
+        ForegroundServiceBridge.setAdShowing(showing);
+    }
+
     @ReactMethod
     public void isServiceSupported(Promise promise) {
         // Foreground services are supported on all Android versions we target

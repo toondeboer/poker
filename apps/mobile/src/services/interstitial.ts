@@ -1,4 +1,5 @@
 // src/services/interstitial.ts
+import { Platform } from "react-native";
 import { AdEventType, InterstitialAd } from "react-native-google-mobile-ads";
 import {
   shouldOfferAdFreeFirst,
@@ -7,6 +8,7 @@ import {
   wasRoundSkipped,
   type AdPolicyInput,
 } from "@poker/core";
+import { ForegroundService } from "@/src/modules/LiveActivityModule";
 import { INTERSTITIAL_AD_UNIT_ID } from "@/src/services/ads";
 
 /**
@@ -43,6 +45,15 @@ let lastRoundLevel: number | null = null;
 let countBeingShown: number | null = null;
 let ad: InterstitialAd | null = null;
 
+/**
+ * Tells Android's timer service whether an ad is open. A round that runs out
+ * meanwhile would otherwise put its alert as a heads-up over the ad's close
+ * button, because an open ad counts as the app being in the background.
+ */
+function setAdShowing(showing: boolean) {
+  if (Platform.OS === "android") ForegroundService?.setAdShowing?.(showing);
+}
+
 function getAd() {
   if (ad) return ad;
   ad = InterstitialAd.createForAdRequest(INTERSTITIAL_AD_UNIT_ID, {
@@ -51,11 +62,16 @@ function getAd() {
   // Have the next one ready for the next round. A failed load is not retried
   // here: the next `preloadInterstitial` call (at the next round change) tries
   // again, which is retry enough for an ad.
-  ad.addAdEventListener(AdEventType.CLOSED, () => ad?.load());
+  ad.addAdEventListener(AdEventType.CLOSED, () => {
+    setAdShowing(false);
+    ad?.load();
+  });
   ad.addAdEventListener(AdEventType.OPENED, () => {
+    setAdShowing(true);
     countBeingShown = null;
   });
   ad.addAdEventListener(AdEventType.ERROR, () => {
+    setAdShowing(false);
     // A failed load is retried at the next round change (`onRoundChanged`). A failed
     // presentation also drops the loaded ad, so load the next one now and keep
     // the count: the next round change is still due one.

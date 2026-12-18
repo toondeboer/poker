@@ -320,18 +320,27 @@ public class PokerTimerService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        Notification alertNotification = new NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+        // A full-screen ad counts as the app being in the background, so the
+        // alert would come as a heads-up over the ad's close button, and the
+        // full-screen intent could pull the app over the ad. While one is
+        // open, post it on the quiet channel instead. The sound and vibration
+        // below still play, and the app's own alert is waiting when the ad
+        // closes.
+        boolean adShowing = ForegroundServiceBridge.isAdShowing();
+        NotificationCompat.Builder alertBuilder = new NotificationCompat.Builder(
+                this, adShowing ? CHANNEL_ID : ALERT_CHANNEL_ID)
                 .setContentTitle("🎯 Timer Finished!")
                 .setContentText("Level " + currentBlindLevel + " completed • Time to increase blinds!")
                 .setSmallIcon(getNotificationIcon())
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setPriority(adShowing
+                        ? NotificationCompat.PRIORITY_LOW
+                        : NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(false)
                 .setOngoing(true)
                 .setContentIntent(openAppPendingIntent)
                 .addAction(R.drawable.ic_notification_clear, "Dismiss", dismissPendingIntent)
-                .setFullScreenIntent(openAppPendingIntent, true)
                 .setColor(0xFFDC2626) // Red for urgency
                 .setColorized(true)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
@@ -340,10 +349,12 @@ public class PokerTimerService extends Service {
                                 "📊 Current blinds: " + formatBlinds(currentSmallBlind, currentBigBlind) + "\n" +
                                 "⬆️ Next blinds: " + formatBlinds(nextSmallBlind, nextBigBlind) + "\n\n" +
                                 "Tap to return to app and advance to the next level.")
-                        .setBigContentTitle("🎯 Timer Finished!"))
-                .build();
+                        .setBigContentTitle("🎯 Timer Finished!"));
+        if (!adShowing) {
+            alertBuilder.setFullScreenIntent(openAppPendingIntent, true);
+        }
 
-        notificationManager.notify(ALERT_NOTIFICATION_ID, alertNotification);
+        notificationManager.notify(ALERT_NOTIFICATION_ID, alertBuilder.build());
     }
 
     private void dismissAlert() {
