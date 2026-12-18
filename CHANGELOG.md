@@ -9,6 +9,14 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-18 — iOS & Android
+
+### Release
+
+- **Cut for 1.2.3.** The accumulated `[Unreleased]` entries are rolled into this heading; the date is
+  the cut date and is corrected to the ship date when the release goes live. Native versions bumped
+  to 1.2.3 in `Info.plist`, `build.gradle` and `app.json`.
+
 ### Added
 
 - **Crash and error reports.** When the app crashes or something goes wrong in it, it reports that to
@@ -2091,7 +2099,8 @@ _Before Android's launch. Reconstructed from build history — approximate._
 - Initial App Store release: a poker tournament timer with configurable blind levels, a
   per-round countdown, background timing, iOS Live Activities, and an Android foreground service.
 
-[Unreleased]: https://github.com/toondeboer/poker/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/toondeboer/poker/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/toondeboer/poker/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/toondeboer/poker/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/toondeboer/poker/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/toondeboer/poker/compare/v1.1.4...v1.2.0
