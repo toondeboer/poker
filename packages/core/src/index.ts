@@ -46,7 +46,7 @@ export type { BlindScheduleChange } from "./blinds/scheduleDiff";
 export { formatBlindLevel, formatBlindRange } from "./blinds/formatBlinds";
 
 // Time
-export { formatTime } from "./time/format";
+export { formatDay, formatTime } from "./time/format";
 export {
   MIN_ROUND_DURATION_SECONDS,
   MAX_ROUND_DURATION_SECONDS,

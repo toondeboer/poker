@@ -922,9 +922,6 @@ blocks a review; all of it is what a person sees before deciding to install.
   suite passes while `tsc` fails, which is a confusing way to find out. Setting an explicit modern
   target would remove the trap, but it changes output for web and mobile alike, so it wants its own
   PR and its own verification rather than riding along with feature work.
-- ⬜ **Leaderboard dates use `toLocaleDateString()`**, and Hermes' Intl support on Android is
-  uneven — the format may differ from iOS or from what the locale implies. It won't crash. If it
-  reads badly on a device, a fixed format is the fallback.
 - ⬜ **Sitting out is dead code.** `GameContext` exposes `toggleSittingOut` and `@poker/core`
   implements and tests `sitOut`, but no component calls it — there is no control anywhere in the
   dealer UI. Either wire it up or delete the path; until then a player who leaves is unseated and a
