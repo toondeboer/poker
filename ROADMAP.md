@@ -125,15 +125,6 @@ Manager, which can wait until after 1.2.3.
   is built, mind that an account confirmed administratively is `email_verified: false` and Cognito
   will refuse to send to it at all — a failure that reads exactly like broken mail.
 
-- ⬜ **iOS: the round-end notification is lost after you return to the app once.** Found 2026-12-17 and
-  confirmed on 1.2.2, so it is live. `useTimerNotification` clears every notification when the app
-  comes to the front, the scheduled ones included, and `TimerContext` only schedules them on Start,
-  resume, a level change or a remote change. So: start a round, leave, look at the app, leave again,
-  and the round ends in silence. Closing and reopening the app mid-round does the same. The Live
-  Activity keeps counting, but makes no sound. Android is not affected, because its foreground service
-  raises the alert. The fix is to clear only the notifications already shown, or to schedule them again
-  for a round that is still running.
-
 - ⬜ **iOS: "Keep editing" can close the blind editor anyway.** Found 2026-12-17, the same on 1.2.2. With
   the editor opened directly by a link, the header's back button closes it before the "Unapplied
   changes" dialog shows, and "Keep editing" leaves you on the timer. The draft is kept. React Native

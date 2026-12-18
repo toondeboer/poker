@@ -232,14 +232,22 @@ export function TimerProvider({ children }: Readonly<{ children: ReactNode }>) {
     await clearAlert();
   };
 
-  // Dismiss timer alert (advance to next blind level, keep timer paused, stop sound)
-  const dismissTimerAlert = async () => {
+  // Close the timer alert: advance to the next blind level, keep the timer paused, stop the sound
+  const closeTimerAlert = async () => {
     await clearAlert();
     setMissedRounds(0);
 
     // Advance to next blind level but keep timer paused
     increaseBlinds();
     // Timer will remain paused - user needs to manually start it
+  };
+
+  // The player dismissed the alert themselves, so iOS must stop repeating it too. Leaving the app
+  // with the alert still open does not count (see the app state effect below): the phone may have
+  // locked itself with nobody looking, and the repeats are then the only thing still ringing.
+  const dismissTimerAlert = async () => {
+    await cancelNotification();
+    await closeTimerAlert();
   };
 
   // Handle next blinds (advance blinds, start new timer, stop sound)
@@ -354,7 +362,7 @@ export function TimerProvider({ children }: Readonly<{ children: ReactNode }>) {
       // visible); clearing the alert here is intentional. The alert's setState
       // now lives inside useTimerAlert, so no set-state-in-effect suppression is
       // needed.
-      dismissTimerAlert();
+      closeTimerAlert();
     }
   }, [isActive, isBackground, isInactive, loadTimerState, showTimerAlert]);
 
