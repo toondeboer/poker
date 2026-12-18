@@ -348,6 +348,13 @@ const PrivacyPolicy: React.FC = () => {
               consent banner again
             </li>
           </ul>
+          <p className="text-gray-600">
+            <strong>The page that opens a board invite</strong> (
+            <code>/join</code>) loads no analytics, ads or other third-party
+            scripts, whatever you chose. The invite code in its address comes
+            after a <code>#</code>, which your browser never sends to our
+            server.
+          </p>
         </div>
       ),
     },
