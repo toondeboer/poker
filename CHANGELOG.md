@@ -9,6 +9,12 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ## [Unreleased]
 
+### Added
+
+- **Crash and error reports.** When the app crashes or something goes wrong in it, it reports that to
+  Sentry, on servers in the EU. A report holds the error, the screens before it and the type of device. It
+  never holds an account, email address, player name or board. There is no usage tracking.
+
 ### Changed
 
 - Updated to **Expo SDK 58**, React Native 0.88 and React 19.3, which are made for the iOS 27 SDK that

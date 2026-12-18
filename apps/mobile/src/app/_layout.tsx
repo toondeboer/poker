@@ -17,6 +17,8 @@ import { AuthProviderContext } from "@/src/contexts/AuthContext";
 import { SharedSessionProvider } from "@/src/contexts/SharedSessionContext";
 import AppReadyGate from "@/src/components/AppReadyGate";
 import { AppErrorBoundary } from "@/src/components/AppErrorBoundary";
+import { ScreenTrail } from "@/src/components/ScreenTrail";
+import { startCrashReporting } from "@/src/services/crashReporting";
 import { configurePurchases } from "@/src/services/revenueCatProvider";
 
 /**
@@ -25,6 +27,9 @@ import { configurePurchases } from "@/src/services/revenueCatProvider";
  * than rendered: that is the hook expo-router looks for.
  */
 export { AppErrorBoundary as ErrorBoundary };
+
+// At import time, so that an error in the first render is reported too.
+startCrashReporting();
 
 // Runs at import time, before the first render, so the native splash
 // screen stays up while contexts load and PokerTimer's initial
@@ -44,6 +49,7 @@ export default function RootLayout() {
       {/* Every screen is dark or coloured up to the top edge. Here rather than on
           the timer, because a shared link can open another screen first. */}
       <SystemBars style="light" />
+      <ScreenTrail />
       <PremiumProvider>
         <AppStateProvider>
           <BlindsProvider>

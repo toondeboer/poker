@@ -1276,14 +1276,15 @@ no trace on the server at all.
 
 ## 20. The store build itself · **only answerable once it is on a track**
 
-Three things nothing else in this file covers, each of which can only be asked of a build that came
+Four things nothing else in this file covers, each of which can only be asked of a build that came
 out of EAS and went to TestFlight or Play internal testing.
 
-|                                                                                                                                                                                                                  | iOS | Android |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------- |
-| **It talks to prod.** Account → Continue with Google: the page must name `pokerkit.auth.us-east-1.amazoncognito.com`, with no `-dev`. This is what proves the local testing toggles did not ship                 | ⬜  | ⬜      |
-| **Updating from the live version keeps everything.** Install 1.1.4 from the store, set a round length, edit a structure, save a preset — then update to the candidate and check all of it survived, Pro included | ⬜  | ⬜      |
-| **A report reaches a person.** File one against prod and confirm the alarm email arrives at `alertEmail` — `/support` promises an answer within two business days.                                               | ⬜  | ⬜      |
+|                                                                                                                                                                                                                               | iOS | Android |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------- |
+| **It talks to prod.** Account → Continue with Google: the page must name `pokerkit.auth.us-east-1.amazoncognito.com`, with no `-dev`. This is what proves the local testing toggles did not ship                              | ⬜  | ⬜      |
+| **Updating from the live version keeps everything.** Install 1.1.4 from the store, set a round length, edit a structure, save a preset — then update to the candidate and check all of it survived, Pro included              | ⬜  | ⬜      |
+| **A crash report reaches Sentry, readable and clean.** Send the deliberate test error, then open it in Sentry: the stack names our own files and lines, and the raw report holds no name, email address, board or invite code | ⬜  | ⬜      |
+| **A report reaches a person.** File one against prod and confirm the alarm email arrives at `alertEmail` — `/support` promises an answer within two business days.                                                            | ⬜  | ⬜      |
 
 **Run the update row before anything else touches that phone.** It needs the live version installed
 with data on it, and installing the candidate is the step being tested — there is no way back except

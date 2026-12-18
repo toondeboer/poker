@@ -494,3 +494,13 @@ export {
   MAX_REPORT_DETAIL,
 } from "./moderation/textFilter";
 export type { NameRejection, ReportReason } from "./moderation/textFilter";
+
+// Monitoring — what an error report may contain. The reporter itself is
+// platform code and lives in the app.
+export {
+  LOG_CRUMB,
+  SCREEN_CRUMB,
+  describeLog,
+  scrubCrumb,
+  scrubReport,
+} from "./monitoring/errorReport";

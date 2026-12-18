@@ -835,37 +835,38 @@ trace.
 
 ### ⬜ Sentry, for 1.2.3
 
-**Moved out of 1.2.2 on 2026-11-26** so the full-screen ads ship sooner: Sentry brings a native
-module, new dev clients and new store privacy declarations, which is a release of its own.
+**Built and tested with local release builds on 2026-12-17.** Chosen over
+Crashlytics because it maps JavaScript errors to our source lines through Expo's tooling, and because it
+has an EU data region.
 
-Chosen over Crashlytics because it maps JS errors to source lines through Expo's tooling, and
-because it has an EU data region.
+How it works:
 
-- **Setup:**
-  - `@sentry/react-native` with its Expo config plugin.
-  - Source maps uploaded from the EAS build.
-  - The DSN in `app.json` `extra`, like the RevenueCat keys.
-  - A native module, so it needs `npm run pods` and new dev clients on both platforms (see the
-    native-module note in `CLAUDE.md`).
-- **Conservative configuration, because that is the line this project holds:**
-  - EU region (`de.sentry.io`).
-  - `sendDefaultPii: false`, no session replay, no performance tracing to start with.
-  - No user id attached, and `beforeSend` scrubbing anything that looks like an email.
-  - Errors from release builds only; dev builds keep the console.
-- **`logger.error` becomes a Sentry event and `logger.warn` a breadcrumb** in release builds, so the
-  warnings already written throughout the app start meaning something. `AppErrorBoundary` reports
-  what it catches.
-- **Declarations, in the same release, before submitting:**
-  - App Store Connect App Privacy: **Crash Data** and **Other Diagnostic Data**, used for App
-    Functionality, not linked to the user, not used for tracking. "Used for Tracking: No" stands.
-  - Play Data Safety: **App info and performance → Crash logs and Diagnostics**, collected, not
-    shared, for app functionality. Sentry is a processor here, not a third party the data is shared
-    with, but check the form's wording at the time.
-  - Privacy policy: a "Crash reports" entry naming Sentry, the EU region, what a report contains
-    (device model, OS and app version, the error and its stack, recent in-app steps), and that it
-    holds no account, email or board content.
-- **Done when** a deliberate test error in a release build shows in Sentry with a readable source
-  line, and the declarations above are live.
+- `services/crashReporting.ts` starts it, in release builds only: errors and crashes, no sessions,
+  tracing, replay or screenshots. `logger.error` sends a report, once per problem per launch, and
+  `logger.warn` becomes a step in the next one.
+- `packages/core/src/monitoring/errorReport.ts` decides what a report may contain, as an allow-list with
+  tests. The privacy policy's "Crash Reports" section describes it, so change them together.
+- A native crash does not pass through that file. It holds no text of ours, only the stack and the steps
+  already cleaned.
+
+The project is `poker-timer` in the organization `tdb-labs-0z` (EU), with its DSN in `app.json`. **Keep
+two settings on there**, because the privacy policy depends on them: "Prevent Storing of IP Addresses", and
+the rule that removes `$user.geo.**`. Without that rule a native crash on the iPhone arrives with the city in
+it: the first setting does not cover that, and Sentry's iOS library loses the placeholder address we set.
+
+EAS holds `SENTRY_AUTH_TOKEN` for `production` and `preview` (Sentry token `poker-eas`, which can only upload
+build files and releases). Without it a build works, but reports show unreadable code. The build also goes on
+when the upload fails, so look for that in its log.
+
+Tested: a logged error, a rejected promise, a broken screen and a native crash, on an Android emulator and
+an iPhone simulator. All arrived, JavaScript errors with our own file and line, and a fake email address,
+invite code and player name were removed or never sent.
+
+**Still to do:**
+
+- ⬜ Repeat the test error on the TestFlight and Play builds, because EAS uploads the files there.
+- ⬜ Change the store privacy forms before submitting (see
+  [STORE_LISTING.md](./STORE_LISTING.md#3-app-privacy-asc-and-data-safety-play)).
 
 ### Later, and only if a question needs it
 

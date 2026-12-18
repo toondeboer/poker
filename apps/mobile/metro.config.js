@@ -1,11 +1,16 @@
 // Learn more: https://docs.expo.dev/guides/monorepos/
-const { getDefaultConfig } = require("expo/metro-config");
+// Expo's default config, plus the ids that match an error report to its source map.
+const { getSentryExpoConfig } = require("@sentry/react-native/metro");
 const path = require("path");
 
 const projectRoot = __dirname;
 const monorepoRoot = path.resolve(projectRoot, "../..");
 
-const config = getDefaultConfig(projectRoot);
+const config = getSentryExpoConfig(projectRoot, {
+  // The app uses neither screen recordings nor Sentry's feedback form.
+  includeWebReplay: false,
+  includeWebFeedback: false,
+});
 
 // 1. Watch all files within the monorepo (so changes to packages/* are picked up)
 config.watchFolders = [monorepoRoot];

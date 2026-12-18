@@ -2387,6 +2387,29 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - RNSentry (8.28.1):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - RNWorklets (0.13.3):
     - hermes-engine
     - RCTRequired
@@ -2585,6 +2608,7 @@ DEPENDENCIES:
   - RNPurchases (from `../../../node_modules/react-native-purchases`)
   - RNReanimated (from `../../../node_modules/react-native-reanimated`)
   - RNScreens (from `../../../node_modules/react-native-screens`)
+  - "RNSentry (from `../../../node_modules/@sentry/react-native`)"
   - RNWorklets (from `../../../node_modules/react-native-worklets`)
   - SocketRocket (from `build/rndeps-facades/SocketRocket`)
   - Yoga (from `../../../node_modules/react-native/ReactCommon/yoga`)
@@ -2840,6 +2864,8 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/react-native-reanimated"
   RNScreens:
     :path: "../../../node_modules/react-native-screens"
+  RNSentry:
+    :path: "../../../node_modules/@sentry/react-native"
   RNWorklets:
     :path: "../../../node_modules/react-native-worklets"
   SocketRocket:
@@ -2973,6 +2999,7 @@ SPEC CHECKSUMS:
   RNPurchases: d0d4c28e00d6d461131fdfad6b52e11bfcb3d9e5
   RNReanimated: 84cc9cacb6faa15ffd0b000397cf3083487510a6
   RNScreens: a8834accbfd959c648dafbaca0919a045102f21a
+  RNSentry: a7f0833957184f97667d979144962244178d0b4b
   RNWorklets: 4405a99d602a08bb7762df88a1ede7ff08a1b2ef
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: 4dfaec0bac2a0c3773d6fd66ac2177b67d98597f

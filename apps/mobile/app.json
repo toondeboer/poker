@@ -43,10 +43,19 @@
           "delayAppMeasurementInit": true
         }
       ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "organization": "tdb-labs-0z",
+          "project": "poker-timer"
+        }
+      ],
       "react-native-edge-to-edge",
       "expo-web-browser"
     ],
     "extra": {
+      "sentryDsn": "https://bce98a732ae9392e8a657979b27424ad@o4512594851659776.ingest.de.sentry.io/4512617900671056",
       "router": {},
       "eas": {
         "projectId": "f6b66f36-1e0d-45fa-8287-05b4343f7163"
