@@ -59,11 +59,6 @@ notifications, the consent form and ads all worked in it.
 
 ## Carried into 1.2.3 — still open from the 1.2.0 release review
 
-- 🚧 **Android: the round-end heads-up blocks an open full-screen ad's ✕.** Fixed on
-  `fix/android-alert-over-ad`: while an ad is open, the service posts its alert on the quiet channel,
-  without the heads-up or full-screen intent, and keeps the sound and vibration. Verify in a native build
-  with short levels, as in `RELEASE_TESTING.md` §16, then delete this item.
-
 - ⬜ **There is no password reset, and this file assumed there was.** Found on the 1.2.0 TestFlight
   pass of §14, by looking for the button. `cognitoAuthProvider` has no `forgotPassword` or
   `confirmForgotPassword`, `AuthContext` does not expose one, and no screen offers it — while the
