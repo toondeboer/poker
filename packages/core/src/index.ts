@@ -141,6 +141,8 @@ export {
   signUpCall,
   confirmSignUpCall,
   resendCodeCall,
+  forgotPasswordCall,
+  confirmForgotPasswordCall,
   signInCall,
   refreshCall,
   signOutCall,

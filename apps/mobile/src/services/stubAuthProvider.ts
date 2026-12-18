@@ -67,6 +67,14 @@ export const stubAuthProvider: AuthProvider = {
     // real provider, which is why the interface makes every provider answer.
   },
 
+  async requestPasswordReset(): Promise<void> {
+    // No password is kept here, so there is none to reset and no code to send.
+  },
+
+  async confirmPasswordReset(): Promise<void> {
+    // As above: `signIn` accepts any password, so any new one "works".
+  },
+
   /**
    * There is no provider to federate with, and pretending otherwise would make
    * the account screen look tested when it is not.

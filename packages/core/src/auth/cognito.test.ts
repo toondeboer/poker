@@ -3,8 +3,10 @@ import {
   EXPIRY_SLACK_MS,
   accountFromIdToken,
   decodeBase64Url,
+  confirmForgotPasswordCall,
   confirmSignUpCall,
   deleteAccountCall,
+  forgotPasswordCall,
   errorFrom,
   needsRefresh,
   refreshCall,
@@ -54,6 +56,8 @@ describe("where the calls go", () => {
       resendCodeCall(CONFIG, "a@b.com"),
       signInCall(CONFIG, "a@b.com", "pw"),
       refreshCall(CONFIG, "r"),
+      forgotPasswordCall(CONFIG, "a@b.com"),
+      confirmForgotPasswordCall(CONFIG, "a@b.com", "123456", "pw"),
     ].filter((made) => bodyOf(made).ClientId !== "client-1");
     expect(failures).toEqual([]);
   });
@@ -100,6 +104,45 @@ describe("signing in", () => {
     expect(body.AuthParameters).toEqual({ REFRESH_TOKEN: "r-1" });
     // No password anywhere near a refresh.
     expect(JSON.stringify(body)).not.toContain("PASSWORD");
+  });
+});
+
+describe("resetting a forgotten password", () => {
+  it("asks for a code by address, with nothing else to prove", () => {
+    const made = forgotPasswordCall(CONFIG, "a@b.com");
+    expect(made.headers["x-amz-target"]).toBe(
+      "AWSCognitoIdentityProviderService.ForgotPassword",
+    );
+    expect(bodyOf(made)).toEqual({ ClientId: "client-1", Username: "a@b.com" });
+  });
+
+  it("hands back the code with the new password", () => {
+    const made = confirmForgotPasswordCall(
+      CONFIG,
+      "a@b.com",
+      "123456",
+      "new password 1",
+    );
+    expect(made.headers["x-amz-target"]).toBe(
+      "AWSCognitoIdentityProviderService.ConfirmForgotPassword",
+    );
+    expect(bodyOf(made)).toEqual({
+      ClientId: "client-1",
+      Username: "a@b.com",
+      ConfirmationCode: "123456",
+      Password: "new password 1",
+    });
+  });
+
+  it("says when no code can be sent to the account", () => {
+    // An account confirmed by an administrator has no verified address, and
+    // Cognito refuses with a name that otherwise means "bad input".
+    expect(errorFrom({ __type: "InvalidParameterException" })).toBe(
+      "code-not-sent",
+    );
+    expect(errorFrom({ __type: "CodeDeliveryFailureException" })).toBe(
+      "code-not-sent",
+    );
   });
 });
 

@@ -6,6 +6,8 @@ import {
   needsRefresh,
   refreshCall,
   resendCodeCall,
+  forgotPasswordCall,
+  confirmForgotPasswordCall,
   signInCall,
   signOutCall,
   signUpCall,
@@ -163,6 +165,25 @@ export const createCognitoAuthProvider = (
 
     async resendCode(email: string): Promise<void> {
       await send(resendCodeCall(config, email.trim()));
+    },
+
+    async requestPasswordReset(email: string): Promise<void> {
+      await send(forgotPasswordCall(config, email.trim()));
+    },
+
+    async confirmPasswordReset(
+      email: string,
+      code: string,
+      newPassword: string,
+    ): Promise<void> {
+      await send(
+        confirmForgotPasswordCall(
+          config,
+          email.trim(),
+          code.trim(),
+          newPassword,
+        ),
+      );
     },
 
     async signIn(email: string, password: string): Promise<Account> {
