@@ -458,6 +458,9 @@ Mobile releases are batched on a short-lived branch per version, not shipped str
   dep or `@poker/core`, check `watchFolders`/`nodeModulesPaths` there.
 - **Mobile is a bare Expo workflow** — `apps/mobile/ios` and `apps/mobile/android` are committed.
   App-config/native changes need `expo prebuild` (+ `npm run pods`); EAS builds the committed projects.
+  - **Only through `npm run prebuild -w @poker/mobile`, never a bare `expo prebuild`.** Since SDK 57 the
+    bare command deletes and regenerates both folders, and ours hold hand-written code. The script
+    passes `--no-clean`.
 - **The floating gear-icon-in-a-circle in the top corner of every screen on a dev-client build is
   Expo's own dev-menu trigger** (`expo-dev-client`/`expo-dev-menu`), not app UI — it doesn't exist
   in the app's source and never ships in a release build. Ignore it when reviewing screenshots or
@@ -552,26 +555,15 @@ style/Theme.EdgeToEdge`/`Theme.SplashScreen ... not found` during `processDebugR
   which sets `EXPO_USE_PRECOMPILED_MODULES=1` ambiently in its cloud environment. Verify:
   `grep -c React-Core-prebuilt apps/mobile/ios/Podfile.lock` → `0`; if it's non-zero, someone
   removed the Podfile `ENV` lines — restore them rather than just reverting the lock file.
-- **Local iOS builds are blocked on Xcode 27, and it takes two fixes rather than one — the second
-  is upstream and deliberately not applied.** `npm run ios` fails in two layers, and the first hides
-  the second:
-  1. **Pod resource bundles.** Several pods still declare `IPHONEOS_DEPLOYMENT_TARGET` 12.0 or 13.0
-     in their podspecs, and Xcode 27 refuses anything below 15.0 — five errors naming targets like
-     `AsyncStorage-AsyncStorage_resources` and `RevenueCat-RevenueCat`. **Fixed here**, in the
-     `post_install` hook that was already setting `CODE_SIGNING_ALLOWED` on the same targets. Safe
-     because resource bundles hold assets, not code.
-  2. **`expo-modules-jsi@56.0.12` does not compile under Xcode 27's Swift.**
-     `JavaScriptRuntime.swift:219` passes `set == nil ? nil : setter` where a C function pointer is
-     wanted, and the newer compiler accepts those only from a direct `func` reference or a literal
-     closure. An upstream bug, and **not patched here on purpose**: `patch-package` edits
-     `node_modules`, EAS builds from the same `node_modules`, so patching it would change the
-     shipped binary's JSI host-object path for the sake of local dev builds. Wrong patch, silent
-     breakage everywhere, in a release candidate.
-
-  **EAS is unaffected by both** — its image runs an older Xcode, which is the confusing part: a
-  green EAS build proves nothing about whether `npm run ios` works, and candidate 5 built from a
-  commit that could not be built locally. Until Expo ships a fix, iOS dev-client work needs an older
-  Xcode, and anything that only needs shared JS should go to Android instead.
+- **Local iOS builds work again on Xcode 27, since SDK 57.** With SDK 56 they failed on
+  `expo-modules-jsi` 56.0.12, which Xcode 27's Swift refuses, so **a branch cut from `v1.2.2` or
+  earlier still cannot be built locally**. Worth knowing:
+  - The `IPHONEOS_DEPLOYMENT_TARGET` lines in the `Podfile`'s `post_install` hook are still needed:
+    several pods ask for iOS 12 or 13, and Xcode 27 refuses anything below 15.
+  - The log shows one `fatal error: module 'RCTDeprecation' in precompiled file … is not defined`,
+    followed by "Build Succeeded". The app it makes is complete.
+  - EAS uses its own, older Xcode, so a green EAS build says nothing about local builds, or the
+    other way round.
 
 - **Keep `ios.supportsTablet: true`.** The app shipped universal (iPhone + iPad); an update that
   drops iPad is rejected at upload with App Store error 90101.

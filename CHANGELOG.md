@@ -11,6 +11,13 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ### Changed
 
+- Updated to **Expo SDK 57** and React Native 0.86, the first step towards building with the iOS 27 SDK,
+  which Apple requires from April 2027. It includes Expo's fix for the extra memory use that SDK 56
+  brought.
+
+- iOS: the app now uses Apple's scene life cycle, without which an app built with the iOS 27 SDK does
+  not open.
+
 - Website: **served from AWS instead of Vercel since 2026-12-17**, at the same address, because Vercel's
   free plan is for non-commercial use only. It is now a static export in a private S3 bucket behind
   CloudFront (the `PokerWeb` stack). Every push to `main` deploys it once CI passes, and

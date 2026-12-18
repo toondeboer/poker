@@ -22,8 +22,15 @@ included**. 1.2.2 was accepted and does not need it.
 
 **It is not just a newer Xcode.** An app built with the iOS 27 SDK that has not adopted UIKit's
 scene-based life cycle [fails to launch](https://developer.apple.com/forums/thread/813300) (Apple
-staff). Ours has not: `AppDelegate.swift` creates the window itself, and `Info.plist` has no
-`UIApplicationSceneManifest`.
+staff). 1.2.2 has not adopted it.
+
+**Where it stands (2026-12-17):** the step to SDK 57 is written on `release/1.2.3`, with the scene life
+cycle adopted by hand. Built locally with Xcode 27.3 and run on an iOS 27 simulator and an Android 17
+emulator. Working on iOS: the timer, join links (app open and closed), the round-end notification, the
+Live Activity, the consent form and full-screen ads. Working on Android: the timer, a join link with the
+app open, the foreground service and its round-end alert, and banners. **Not tested yet:** Android's
+join link with the app closed, its consent form and full-screen ads, any purchase, a release build, and
+real phones. SDK 58 has not been started.
 
 - **The route is Expo SDK 56 → 58**, which is
   [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Every native
@@ -41,10 +48,6 @@ staff). Ours has not: `AppDelegate.swift` creates the window itself, and `Info.p
 - **Do this before Sentry** (below), so Sentry's native module is added once, to the new SDK.
 - Apple's other April 2027 rule, a minimum of iOS 15, is already met: the app requires 16.4.
 
-**Local iOS builds may be fixable sooner.** The `expo-modules-jsi` compile error described in
-`CLAUDE.md` is fixed upstream in 56.0.13 (2026-08-28), within SDK 56. Untried here, and it does not
-solve the launch problem above.
-
 ### What SDK 58 needs from us — checked 2026-12-14
 
 Read from the published packages, changelogs and migration guides. **Nothing has been built yet.**
@@ -55,7 +58,9 @@ Versions are the ones current that day.
 - **AdMob 16.3.4 → 17.6.0, and this one is required.** Version 16 presents from
   `delegate.window`, which crashed the consent form under the scene life cycle
   ([#908](https://github.com/invertase/react-native-google-mobile-ads/issues/908)). Version 17.6.0
-  needs React Native 0.86 or later.
+  needs React Native 0.86 or later. With SDK 57 the crash did not appear: version 16 showed the form,
+  banners and full-screen ads on the simulator, probably because Expo's scene delegate
+  sets `delegate.window`.
 - **`useUnsavedChangesGuard` must move to `usePreventRemove`.** Expo Router 58
   [removes `beforeRemove`](https://docs.expo.dev/router/migrate/sdk-57-to-58/), and our listener is
   cast with `as never`, so the typecheck cannot catch it: the "Unapplied changes" dialog would just
@@ -63,17 +68,15 @@ Versions are the ones current that day.
   the same change.
 - **The scene change**, following
   [Expo's guide](https://github.com/expo/fyi/blob/main/ios-scene-lifecycle.md):
-  - Add `SceneDelegate.swift` to the app target (not the widget) and a `UIApplicationSceneManifest`
-    to `Info.plist`.
-  - In `AppDelegate.swift`, conform to `ExpoReactNativeFactoryProvider`, and remove the window, the
-    `startReactNative` call and the manual `RCTLinkingManager` calls. Left in, those can deliver a
-    link twice.
+  - Written with SDK 57: `AppDelegate.swift` conforms to `ExpoReactNativeFactoryProvider` and no longer
+    makes the window, and `Info.plist` names Expo's own `EXExpoAppSceneDelegate`.
+  - For 58: add `SceneDelegate.swift` to the app target (not the widget), name it in `Info.plist`
+    instead, and remove the manual `RCTLinkingManager` calls. Expo 57 and 58 already stop those from
+    delivering a link twice, so this is tidying.
 - **Android:** our Gradle wrapper is 8.13 and Expo's SDK 58 template uses 9.4.1, with `compileSdk` 37. Expect build errors here. R8 is already on for our release builds.
 - **Node 22.13 or later.** CI runs Node 20 in `ci.yml` and `infra.yml`, and the root `engines` field
   says `>=20`.
 - **React 19.2.3 → 19.3.0**, in `apps/web` and `apps/mobile` together (see `CLAUDE.md`).
-- **Never run `expo prebuild` without `--no-clean` from SDK 57 on.** It now deletes and regenerates
-  `ios` and `android` by default, and ours hold hand-written code.
 - **It fixes a memory regression that 1.2.2 has.** `expo-doctor` says Hermes V1 in SDK 56 is affected,
   and that the fix needs SDK 57 with `expo` 57.0.9 or later.
 - **Check the 11 Dependabot alerts left open on 2026-12-17.** None could be reached by an outsider in
@@ -121,6 +124,21 @@ Manager, which can wait until after 1.2.3.
   screen and its error states is new surface in a candidate whose pass is nearly finished. When it
   is built, mind that an account confirmed administratively is `email_verified: false` and Cognito
   will refuse to send to it at all — a failure that reads exactly like broken mail.
+
+- ⬜ **iOS: the round-end notification is lost after you return to the app once.** Found 2026-12-17 and
+  confirmed on 1.2.2, so it is live. `useTimerNotification` clears every notification when the app
+  comes to the front, the scheduled ones included, and `TimerContext` only schedules them on Start,
+  resume, a level change or a remote change. So: start a round, leave, look at the app, leave again,
+  and the round ends in silence. Closing and reopening the app mid-round does the same. The Live
+  Activity keeps counting, but makes no sound. Android is not affected, because its foreground service
+  raises the alert. The fix is to clear only the notifications already shown, or to schedule them again
+  for a round that is still running.
+
+- ⬜ **iOS: "Keep editing" can close the blind editor anyway.** Found 2026-12-17, the same on 1.2.2. With
+  the editor opened directly by a link, the header's back button closes it before the "Unapplied
+  changes" dialog shows, and "Keep editing" leaves you on the timer. The draft is kept. React Native
+  logs "removed natively but didn't get removed from JS state". Not tested with the editor opened from
+  Settings. `usePreventRemove`, below, is the likely fix for this too.
 
 - ⬜ **Swipe-back does nothing in the blind editor while a draft is unapplied (iOS).** The 1.2.0 fix
   for D6 turns the gesture off rather than making it work: `useUnsavedChangesGuard` sets
