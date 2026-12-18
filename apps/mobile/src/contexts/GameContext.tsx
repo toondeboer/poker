@@ -14,8 +14,6 @@ import {
   dealNextHand,
   muck,
   nextStreet,
-  sitIn,
-  sitOut,
   unmuck,
   type DealerSession,
 } from "@poker/core";
@@ -41,7 +39,6 @@ type GameContextValue = {
   deal: () => void;
   advanceStreet: () => void;
   toggleMuck: (playerId: string, mucked: boolean) => void;
-  toggleSittingOut: (playerId: string, sittingOut: boolean) => void;
   endGame: () => void;
 };
 
@@ -148,19 +145,6 @@ export function GameProvider({
     );
   }, []);
 
-  const toggleSittingOut = useCallback(
-    (playerId: string, sittingOut: boolean) => {
-      setSession((current) =>
-        current
-          ? sittingOut
-            ? sitOut(current, playerId)
-            : sitIn(current, playerId)
-          : current,
-      );
-    },
-    [],
-  );
-
   const value = useMemo<GameContextValue>(
     () => ({
       session,
@@ -172,7 +156,6 @@ export function GameProvider({
       deal,
       advanceStreet,
       toggleMuck,
-      toggleSittingOut,
       endGame,
     }),
     [
@@ -183,7 +166,6 @@ export function GameProvider({
       deal,
       advanceStreet,
       toggleMuck,
-      toggleSittingOut,
       endGame,
     ],
   );

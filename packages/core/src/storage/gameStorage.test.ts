@@ -153,13 +153,18 @@ describe("a stored hand is kept whole or not at all", () => {
     ).toBeNull();
   });
 
-  it("refuses a seat with no sitting-out flag", async () => {
+  /**
+   * 1.2.0 to 1.2.2 saved `sittingOut: false` on every seat. The flag is gone,
+   * and refusing it would throw away a game somebody updated the app in the
+   * middle of.
+   */
+  it("still loads a game saved with the old sitting-out flags", async () => {
     expect(
       await mangled((b) => {
         const seats = (b.session as { seats: Record<string, unknown>[] }).seats;
-        delete seats[0].sittingOut;
+        for (const seat of seats) seat.sittingOut = false;
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   /**

@@ -43,6 +43,9 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 - Tooling: Node 22.13 or later, because Expo SDK 58 needs it.
 
+- Deal a hand: **the unused "sitting out" code is gone.** Nothing in the app could set it. Games saved by
+  1.2.2 still load.
+
 - iOS: the app now uses Apple's scene life cycle, without which an app built with the iOS 27 SDK does
   not open.
 

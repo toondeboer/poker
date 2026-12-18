@@ -777,9 +777,6 @@ to a unit test, obvious in a screenshot.
 - **Readable across a table — 🚫 by nature.** An emulator on a laptop cannot answer "legible at
   arm's length across a kitchen table". Needs a real device and a real table.
 
-**A seat sitting out is not reachable from the app** — there is no control for it, so there is no
-row. The dead code path is tracked in [ROADMAP.md](./ROADMAP.md#minor-cleanups).
-
 ---
 
 ## 14. Accounts · **new in 1.2.0**

@@ -300,8 +300,6 @@ export {
   nextStreet,
   muck,
   unmuck,
-  sitOut,
-  sitIn,
   canDeal,
 } from "./poker/dealerSession";
 export type { DealerSession, DealerSeat } from "./poker/dealerSession";

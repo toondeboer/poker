@@ -8,8 +8,6 @@ import {
   dealNextHand,
   muck,
   nextStreet,
-  sitIn,
-  sitOut,
   unmuck,
 } from "./dealerSession";
 
@@ -31,9 +29,9 @@ describe("createDealerSession", () => {
   it("seats everyone, in, with no hand yet", () => {
     const s = table(["a", "b", "c"]);
     expect(s.seats).toEqual([
-      { playerId: "a", sittingOut: false },
-      { playerId: "b", sittingOut: false },
-      { playerId: "c", sittingOut: false },
+      { playerId: "a" },
+      { playerId: "b" },
+      { playerId: "c" },
     ]);
     expect(s.deal).toBeNull();
     expect(s.lastDeal).toBeNull();
@@ -96,32 +94,7 @@ describe("dealing hands", () => {
   });
 });
 
-describe("sitting out", () => {
-  it("leaves somebody out of the next deal, and brings them back", () => {
-    const out = sitOut(table(["a", "b", "c"]), "b");
-    expect(deal(out).deal!.seats.map((s) => s.playerId)).toEqual(["a", "c"]);
-    expect(deal(sitIn(out, "b")).deal!.seats).toHaveLength(3);
-  });
-
-  it("moves the button past a seat that is out", () => {
-    let s = table(["a", "b", "c"], 0);
-    s = runOut(deal(s));
-    s = sitOut(s, "b");
-    s = deal(s, 2);
-    expect(s.seats[s.buttonIndex].playerId).toBe("c");
-  });
-
-  it("skips a seat that is out even on the first hand", () => {
-    const s = deal(sitOut(table(["a", "b", "c"], 1), "b"));
-    expect(s.seats[s.buttonIndex].playerId).not.toBe("b");
-  });
-
-  it("refuses to deal to fewer than two", () => {
-    const s = sitOut(sitOut(table(["a", "b", "c"]), "b"), "c");
-    expect(canDeal(s)).toBe(false);
-    expect(() => deal(s)).toThrow(/not enough players/);
-  });
-
+describe("canDeal", () => {
   it("says a hand in progress blocks another deal", () => {
     expect(canDeal(table(["a", "b"]))).toBe(true);
     expect(canDeal(deal(table(["a", "b"])))).toBe(false);
