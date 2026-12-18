@@ -70,6 +70,10 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   app during a round, or just opening Control Center, cancelled it, so the round ended without a sound
   unless the app was open. Dismissing the round-end alert now also stops the notification from repeating.
 
+- **Reset now clears the timer from the Lock Screen** (iOS) and the notification list (Android). A paused
+  card used to come straight back and stay there until it was swiped away. It returns when the next
+  round starts.
+
 ### Security
 
 - Dependencies: updates within the current version ranges that close 11 of 22 Dependabot alerts,
