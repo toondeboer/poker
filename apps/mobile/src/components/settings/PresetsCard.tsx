@@ -3,12 +3,13 @@ import { RefObject, useState } from "react";
 import {
   Alert,
   Keyboard,
-  ScrollView,
   StyleProp,
   StyleSheet,
   Text,
   View,
   ViewStyle,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { BlindPreset, formatTime, isValidPresetName } from "@poker/core";
 import { useBlinds } from "@/src/contexts/BlindsContext";
@@ -35,9 +36,9 @@ export function PresetsCard({
   style,
 }: {
   onRequestPro: () => void;
-  scrollViewRef: RefObject<ScrollView | null>;
+  scrollViewRef: RefObject<ScrollViewInstance | null>;
   scrollOffsetRef: RefObject<number>;
-  containerRef: RefObject<View | null>;
+  containerRef: RefObject<ViewInstance | null>;
   bottomInset: number;
   topInset: number;
   style?: StyleProp<ViewStyle>;

@@ -24,81 +24,38 @@ included**. 1.2.2 was accepted and does not need it.
 scene-based life cycle [fails to launch](https://developer.apple.com/forums/thread/813300) (Apple
 staff). 1.2.2 has not adopted it.
 
-**Where it stands (2026-12-17):** the step to SDK 57 is written on `release/1.2.3`, with the scene life
-cycle adopted by hand. Built locally with Xcode 27.3 and run on an iOS 27 simulator and an Android 17
-emulator. Working on iOS: the timer, join links (app open and closed), the round-end notification, the
-Live Activity, the consent form and full-screen ads. Working on Android: the timer, a join link with the
-app open, the foreground service and its round-end alert, and banners. **Not tested yet:** Android's
-join link with the app closed, its consent form and full-screen ads, any purchase, a release build, and
-real phones. SDK 58 has not been started.
+**Where it stands (2026-12-17):** Expo SDK 58 and React Native 0.88 are in, with the scene life cycle
+adopted by hand. Built locally with Xcode 27.3 and run as a development build on iOS 27 simulators
+(iPhone 17, iPhone SE, iPad mini) and an Android 17 emulator. Working on both: the timer, join links
+with the app open and closed, the round-end notification, the ad consent form, banners, full-screen ads
+and closing them, and the blind editor's unsaved-changes question. Also the Live Activity on iOS and the
+foreground service on Android.
 
-- **The route is Expo SDK 56 → 58**, which is
-  [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Every native
-  package we use has a version that fits; see "What SDK 58 needs from us" below.
-- **The scene changes are ours to make by hand**, because `apps/mobile/ios` is committed. Expo's
-  prebuild now generates a `SceneDelegate.swift` and the `Info.plist` entry, and moves creating the
-  window out of `AppDelegate.swift`. App delegate callbacks are delivered differently too, which
-  affects our deep-link and universal-link handlers.
-- **Do not set `image` to `latest` in `eas.json` before then.** It is unset today, so EAS picks the
-  image for SDK 56 (Xcode 26.4). `latest` is
-  [now Xcode 27.1](https://docs.expo.dev/build-reference/infrastructure/), so a build could succeed
-  and then not open on iOS 27.
-- **Retest on phones:** join links (cold and warm launch), notifications, Live Activities,
-  full-screen ads, purchases and restore, and iPad. It also needs new dev clients on both platforms.
+An Android **release** build was made and run on the emulator too, because R8 now uses its optimizing
+preset (Android's build tools 9 dropped the old one) and a development build skips R8. Links, the timer,
+notifications, the consent form and ads all worked in it.
+
+**Still to do before it ships:**
+
+- ⬜ **Purchases and restore, on both platforms.** RevenueCat 11 moves Android to Play Billing 9, so every
+  purchase row needs a rerun on a Play track.
+- ⬜ **Real phones**, iPhone and Android: sound, notifications, Live Activities, full-screen ads, iPad.
+- ⬜ **Check which Xcode EAS picks** before the first cloud build: `image` is unset in `eas.json`, so EAS
+  chooses it from the SDK, and it has to be Xcode 27 or later.
+- ⬜ **Check that the Dependabot alerts close** once this is on `main`. `image-size`,
+  `decode-uri-component`, `glob` and `uuid` are gone from the lockfile.
 - **Do this before Sentry** (below), so Sentry's native module is added once, to the new SDK.
-- Apple's other April 2027 rule, a minimum of iOS 15, is already met: the app requires 16.4.
 
-### What SDK 58 needs from us — checked 2026-12-14
+**Worth knowing later:**
 
-Read from the published packages, changelogs and migration guides. **Nothing has been built yet.**
-Versions are the ones current that day.
-
-- **RevenueCat 10.4.4 → 11.1.1, not 12.** Version 12 drops CocoaPods, which our iOS build uses.
-  Version 11 moves Android to Play Billing 9, so every purchase and restore row needs a rerun.
-- **AdMob 16.3.4 → 17.6.0, and this one is required.** Version 16 presents from
-  `delegate.window`, which crashed the consent form under the scene life cycle
-  ([#908](https://github.com/invertase/react-native-google-mobile-ads/issues/908)). Version 17.6.0
-  needs React Native 0.86 or later. With SDK 57 the crash did not appear: version 16 showed the form,
-  banners and full-screen ads on the simulator, probably because Expo's scene delegate
-  sets `delegate.window`.
-- **`useUnsavedChangesGuard` must move to `usePreventRemove`.** Expo Router 58
-  [removes `beforeRemove`](https://docs.expo.dev/router/migrate/sdk-57-to-58/), and our listener is
-  cast with `as never`, so the typecheck cannot catch it: the "Unapplied changes" dialog would just
-  stop appearing. `usePreventRemove` is exported publicly in 58, so do the swipe-back item below in
-  the same change.
-- **The scene change**, following
-  [Expo's guide](https://github.com/expo/fyi/blob/main/ios-scene-lifecycle.md):
-  - Written with SDK 57: `AppDelegate.swift` conforms to `ExpoReactNativeFactoryProvider` and no longer
-    makes the window, and `Info.plist` names Expo's own `EXExpoAppSceneDelegate`.
-  - For 58: add `SceneDelegate.swift` to the app target (not the widget), name it in `Info.plist`
-    instead, and remove the manual `RCTLinkingManager` calls. Expo 57 and 58 already stop those from
-    delivering a link twice, so this is tidying.
-- **Android:** our Gradle wrapper is 8.13 and Expo's SDK 58 template uses 9.4.1, with `compileSdk` 37. Expect build errors here. R8 is already on for our release builds.
-- **Node 22.13 or later.** CI runs Node 20 in `ci.yml` and `infra.yml`, and the root `engines` field
-  says `>=20`.
-- **React 19.2.3 → 19.3.0**, in `apps/web` and `apps/mobile` together (see `CLAUDE.md`).
-- **It fixes a memory regression that 1.2.2 has.** `expo-doctor` says Hermes V1 in SDK 56 is affected,
-  and that the fix needs SDK 57 with `expo` 57.0.9 or later.
-- **Check the 11 Dependabot alerts left open on 2026-12-17.** None could be reached by an outsider in
-  what we ship, and none has a fix within our version ranges:
-  - `decode-uri-component` is in the app through `expo-router`, but links are read by Expo's own code,
-    which doesn't use it. Fixed in `expo-router` 58.
-  - `image-size`, `zod`, `glob` and `minimatch` are build tools. `uuid` is too, and is left on purpose
-    (see `CLAUDE.md`).
-- **Expected to keep working:** `RNLiveActivity` and `RNForegroundService`, because React Native 0.88
-  still loads old-style native modules. Keep the `guardReactLifecycle` overrides: the
-  `requireNonNull` calls they guard against are still there.
-
-**The main risk is layout.** iPhone apps built with the iOS 27 SDK are resizable, and orientation
-locks may not hold. `PokerTimer.tsx` measures and rescales itself, so check it at several sizes.
-
-**CocoaPods stopped accepting new versions in early December 2026.** The iOS libraries behind the
-AdMob and RevenueCat versions above were published in time. Later updates will need Swift Package
-Manager, which can wait until after 1.2.3.
-
-**Order:** 56 → 57, check that the app works, then 58. SDK 57 is also the fallback: its
-`ios.enableSceneSupport` option may be enough to meet the deadline. It refuses to edit an
-`AppDelegate.swift` that differs from Expo's template, so make that change by hand if it does.
+- **Stay on RevenueCat 11.** Version 12 drops CocoaPods, which our iOS build uses. CocoaPods stopped
+  accepting new versions in early December 2026, so later AdMob and RevenueCat updates need Swift
+  Package Manager. That can wait until after 1.2.3.
+- **AdMob 17 only offers Android a taller adaptive banner**, up to 150dp. We use Google's fixed sizes
+  there instead (see `BannerAdSlot.tsx`). The taller one might earn more, but it makes the timer smaller.
+- **SDK 57 is the fallback.** It is a step of its own in the history and also built and ran.
+- iPhone apps built with the iOS 27 SDK are resizable, and orientation locks may not hold.
+  `PokerTimer.tsx` measures and rescales itself.
 
 ## Carried into 1.2.3 — still open from the 1.2.0 release review
 
@@ -124,34 +81,6 @@ Manager, which can wait until after 1.2.3.
   screen and its error states is new surface in a candidate whose pass is nearly finished. When it
   is built, mind that an account confirmed administratively is `email_verified: false` and Cognito
   will refuse to send to it at all — a failure that reads exactly like broken mail.
-
-- ⬜ **iOS: "Keep editing" can close the blind editor anyway.** Found 2026-12-17, the same on 1.2.2. With
-  the editor opened directly by a link, the header's back button closes it before the "Unapplied
-  changes" dialog shows, and "Keep editing" leaves you on the timer. The draft is kept. React Native
-  logs "removed natively but didn't get removed from JS state". Not tested with the editor opened from
-  Settings. `usePreventRemove`, below, is the likely fix for this too.
-
-- ⬜ **Swipe-back does nothing in the blind editor while a draft is unapplied (iOS).** The 1.2.0 fix
-  for D6 turns the gesture off rather than making it work: `useUnsavedChangesGuard` sets
-  `gestureEnabled: false` whenever the guard is armed, so on iOS the header back button becomes the
-  only way out. Verified on candidate 5 — the screen can always be reopened now, which is what D6
-  was about — but a gesture that silently does nothing is a stopgap, not the finished behaviour.
-
-  **Why `beforeRemove` alone was not enough.** It works cleanly for a plain back event and not for
-  an interactive gesture: by the time the listener runs the swipe has already begun committing, and
-  re-dispatching its action after the screen springs back leaves the navigator's current route out
-  of step with what is on screen. That is what made the editor unreachable — pushing it read as
-  already-current and did nothing, with no error. Android is unaffected either way, since its back
-  is an event with no gesture in flight.
-
-  **What "working" should mean in 1.2.1:** swiping back with unapplied changes raises the same
-  Apply / Discard / Keep editing dialog the header button does, and the screen springs back intact
-  if the choice is to keep editing. The likely route is `usePreventRemove` from React Navigation,
-  which is the supported replacement for the `beforeRemove` + `preventDefault` pattern and is meant
-  to handle the interactive case — it ships inside
-  `expo-router/build/react-navigation/core` and is not re-exported publicly, so reaching it needs
-  care. Worth confirming against the gesture on a device before believing it; this is exactly the
-  class of thing that looks right in a simulator.
 
 - 🟡 **A Live Activity outlives the round that started it, and there is no Stop control.** Found on
   the 1.2.0 TestFlight pass of §6. Reset leaves the card on the Lock Screen, and there is no Stop

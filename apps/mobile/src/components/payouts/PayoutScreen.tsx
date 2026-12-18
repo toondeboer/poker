@@ -7,6 +7,8 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -68,9 +70,9 @@ export function PayoutScreen() {
   const [showPaywall, setShowPaywall] = useState(false);
   const [showChop, setShowChop] = useState(false);
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const scrollOffsetRef = useRef(0);
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
 
   // Android no longer resizes the window for the keyboard under edge-to-edge,
   // so the bounty field low on this page would sit under the keypad with

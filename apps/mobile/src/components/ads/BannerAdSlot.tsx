@@ -1,13 +1,30 @@
 // src/components/ads/BannerAdSlot.tsx
-import { View, StyleSheet, ViewStyle, useWindowDimensions } from "react-native";
+import {
+  Platform,
+  View,
+  StyleSheet,
+  ViewStyle,
+  useWindowDimensions,
+} from "react-native";
 import { BannerAd, BannerAdSize } from "react-native-google-mobile-ads";
 import { shouldShowAds } from "@poker/core";
 import { usePremium } from "@/src/contexts/PremiumContext";
 import { useAdsConsent } from "@/src/hooks/useAdsConsent";
 import { BANNER_AD_UNIT_ID } from "@/src/services/ads";
 
-// An anchored adaptive banner has no height until it has actually loaded, which
-// can be well over half a second after first paint. Left to itself the slot
+// Android uses Google's fixed sizes. Since AdMob 17 both anchored adaptive names
+// give Android the "large" banner there, up to 150dp high (measured 128dp on a
+// 411dp phone, where it used to be 64). It covered the bottom of the card and the
+// share link. A fixed size is also exactly as high as it says. iOS still honours
+// the older, lower adaptive size.
+function androidBanner(width: number) {
+  return width >= 728
+    ? { size: BannerAdSize.LEADERBOARD, height: 90 }
+    : { size: BannerAdSize.BANNER, height: 50 };
+}
+
+// On iOS, an anchored adaptive banner has no height until it has actually loaded,
+// which can be well over half a second after first paint. Left to itself the slot
 // therefore jumps 0 -> ~60pt with the screen already visible, and since
 // PokerTimer sizes itself by measuring this column, that jump kicks off a fresh
 // (and visibly oscillating) rescale of the whole card. Reserving the height up
@@ -15,11 +32,11 @@ import { BANNER_AD_UNIT_ID } from "@/src/services/ads";
 // so the ad arriving changes nothing.
 //
 // The SDK exposes no way to ask for that height synchronously, so estimate it.
-// Google clamps anchored adaptive banners to 50..90dp, and the height tracks
-// width closely — measured 402pt -> 63 (iOS) and 360dp -> 56 (Android), both
-// matching this ratio. It doesn't need to be exact: PokerTimer ignores scale
-// deltas under 0.01, which on a full-height column absorbs roughly ±8pt of
-// error, so a few points either way still produces no reflow at all.
+// Google clamps anchored adaptive banners to 50..90pt, and the height tracks
+// width closely — measured 402pt -> 63, matching this ratio. It doesn't need to
+// be exact: PokerTimer ignores scale deltas under 0.01, which on a full-height
+// column absorbs roughly ±8pt of error, so a few points either way still
+// produces no reflow at all.
 function estimateBannerHeight(width: number) {
   return Math.min(90, Math.max(50, Math.round(width * 0.156)));
 }
@@ -53,7 +70,13 @@ export function BannerAdSlot({ style }: { style?: ViewStyle }) {
   // the slot used to mount and load a real ad before being removed.)
   if (isPremium) return null;
 
-  const reservedHeight = observedBannerHeight ?? estimateBannerHeight(width);
+  const { size, height: reservedHeight } =
+    Platform.OS === "android"
+      ? androidBanner(width)
+      : {
+          size: BannerAdSize.ANCHORED_ADAPTIVE_BANNER,
+          height: observedBannerHeight ?? estimateBannerHeight(width),
+        };
 
   return (
     <View style={[styles.container, { height: reservedHeight }, style]}>
@@ -62,16 +85,12 @@ export function BannerAdSlot({ style }: { style?: ViewStyle }) {
       {shouldShowAds({ isPremium, consentResolved }) && (
         <BannerAd
           unitId={BANNER_AD_UNIT_ID}
-          size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+          size={size}
           requestOptions={{ requestNonPersonalizedAdsOnly: true }}
-          // iOS reports via onAdLoaded, Android via onSizeChange — take whichever
-          // arrives. Recorded for later mounts only; deliberately not state, since
+          // Recorded for later mounts on iOS only; deliberately not state, since
           // re-rendering to a new height here is the reflow this slot exists to
           // avoid.
           onAdLoaded={({ height }) => {
-            observedBannerHeight = height;
-          }}
-          onSizeChange={({ height }) => {
             observedBannerHeight = height;
           }}
         />

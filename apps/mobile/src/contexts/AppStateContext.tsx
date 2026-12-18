@@ -1,11 +1,10 @@
 // src/contexts/AppStateContext.tsx
 import { logger } from "@/src/utils/logger";
 
-import { AppState, AppStateStatus } from "react-native";
+import { AppState } from "react-native";
 import { createContext, useContext, useEffect, useState } from "react";
 
 type AppStateContextValue = {
-  appState: AppStateStatus;
   isActive: boolean;
   isBackground: boolean;
   isInactive: boolean;
@@ -16,9 +15,6 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 export function AppStateProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [appState, setAppState] = useState<AppStateStatus>(
-    AppState.currentState,
-  );
   const [isActive, setIsActive] = useState(true);
   const [isBackground, setIsBackground] = useState(false);
   const [isInactive, setIsInactive] = useState(false);
@@ -26,7 +22,6 @@ export function AppStateProvider({
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextAppState) => {
       logger.log("[App State] changed to:", nextAppState);
-      setAppState(nextAppState);
       setIsActive(nextAppState === "active");
       setIsBackground(nextAppState === "background");
       setIsInactive(nextAppState === "inactive");
@@ -38,9 +33,7 @@ export function AppStateProvider({
   }, []);
 
   return (
-    <AppStateContext.Provider
-      value={{ isActive, isBackground, isInactive, appState }}
-    >
+    <AppStateContext.Provider value={{ isActive, isBackground, isInactive }}>
       {children}
     </AppStateContext.Provider>
   );

@@ -1,5 +1,6 @@
 // src/hooks/usePushRegistration.ts
 import { useEffect } from "react";
+import { Platform } from "react-native";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import {
@@ -9,6 +10,23 @@ import {
 } from "@/src/contexts/AuthContext";
 import { backendConfig } from "@/src/services/backendConfig";
 import { logger } from "@/src/utils/logger";
+
+/**
+ * A push stays silent while the app is open, on Android as on iOS (which has its
+ * own handler in `useTimerNotification`). Without a handler, Expo shows it: that
+ * became the default in SDK 58. The round-end alert is not affected, because the
+ * foreground service raises that one itself.
+ */
+if (Platform.OS === "android") {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: false,
+      shouldShowList: false,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
 
 /**
  * Tell the server where to reach this device, once there is somebody to reach.

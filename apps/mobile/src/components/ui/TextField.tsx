@@ -6,6 +6,7 @@ import {
   TextInput,
   TextInputProps,
   View,
+  type TextInputInstance,
 } from "react-native";
 import { colors, radius, space, text } from "@/src/theme";
 
@@ -19,7 +20,7 @@ export type TextFieldProps = TextInputProps & {
   variant?: "default" | "compact";
 };
 
-export const TextField = forwardRef<TextInput, TextFieldProps>(
+export const TextField = forwardRef<TextInputInstance, TextFieldProps>(
   function TextField(
     { label, suffix, helper, variant = "default", style, ...inputProps },
     ref,

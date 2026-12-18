@@ -1,6 +1,12 @@
 // src/hooks/useKeyboardNudge.ts
 import { RefObject, useEffect, useRef } from "react";
-import { Dimensions, Keyboard, Platform, ScrollView, View } from "react-native";
+import {
+  Dimensions,
+  Keyboard,
+  Platform,
+  type ScrollViewInstance,
+  type ViewInstance,
+} from "react-native";
 
 /**
  * Scroll a button clear of the keyboard when a specific input is focused.
@@ -52,10 +58,10 @@ export function useKeyboardNudge({
   bottomInset,
   topInset,
 }: {
-  scrollViewRef: RefObject<ScrollView | null>;
+  scrollViewRef: RefObject<ScrollViewInstance | null>;
   scrollOffsetRef: RefObject<number>;
   /** The screen's flex:1 root — it shrinks with the window on Android. */
-  containerRef: RefObject<View | null>;
+  containerRef: RefObject<ViewInstance | null>;
   /** Safe-area bottom inset; Android's keyboard height excludes it. */
   bottomInset: number;
   /**
@@ -78,7 +84,7 @@ export function useKeyboardNudge({
 }) {
   // `measureInWindow` needs a host component — the caller puts this on a plain
   // <View> wrapper, not on a function component.
-  const targetRef = useRef<View>(null);
+  const targetRef = useRef<ViewInstance>(null);
   const activeRef = useRef(false);
 
   useEffect(() => {

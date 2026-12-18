@@ -6,6 +6,8 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { JOIN_CODE_LENGTH, normaliseJoinCode } from "@poker/core";
@@ -100,9 +102,9 @@ export function SharedSessionScreen() {
     !hasClub &&
     clubPlans.length > 0;
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const scrollOffsetRef = useRef(0);
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
 
   // Android under edge-to-edge does not resize for the keypad on its own, and a
   // code field halfway down the screen sits right where it lands.

@@ -5,6 +5,8 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -49,11 +51,11 @@ export function SettingsScreen() {
 
   // Owned here (rather than in PresetsCard) because the nudge has to drive the
   // screen's scroller, which lives at this level.
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const scrollOffsetRef = useRef(0);
   // Measured by useKeyboardNudge: on Android this shrinks with the window when
   // the keyboard opens, which is the only reliable read of the visible area.
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
   // Android no longer resizes the window for the keyboard under edge-to-edge, so
   // a field low on this page (the round duration, on a short screen) would sit
   // under the keypad with nothing to scroll to. iOS is covered by

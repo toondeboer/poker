@@ -9,6 +9,8 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
@@ -135,9 +137,9 @@ export function LeaderboardScreen() {
   const [claimError, setClaimError] = useState<string | null>(null);
   const [name, setName] = useState("");
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const scrollOffsetRef = useRef(0);
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
 
   const { keyboardInset } = useKeyboardFocusScroll({
     scrollBy: (delta) =>
