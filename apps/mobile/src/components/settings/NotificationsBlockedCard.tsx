@@ -1,14 +1,21 @@
 // src/components/settings/NotificationsBlockedCard.tsx
 import { useCallback, useEffect } from "react";
-import { AppState, Platform, StyleSheet, Text } from "react-native";
+import { AppState, StyleSheet, Text } from "react-native";
 import { Button } from "@/src/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/src/components/ui/Card";
 import { useNotificationPermission } from "@/src/hooks/useNotificationPermission";
 import { colors, space, text } from "@/src/theme";
 
 /**
- * The way back when notifications are off on Android.
+ * The way back when notifications are off.
  *
+ * **On iOS the failure is smaller, and still worth a card.** The Live Activity
+ * keeps the clock on the Lock Screen without any permission, but the round-end
+ * notification needs one: without it a round ends in silence whenever the app
+ * is in the background. iOS never asks twice, so there the button goes
+ * straight to the app's page in Settings.
+ *
+ * **On Android:**
  * **This is a silent failure of the app's main job.** After a second denial
  * Android blocks `POST_NOTIFICATIONS` permanently: every later request returns
  * `never_ask_again` immediately, showing nothing. The foreground service then
@@ -54,7 +61,7 @@ export function NotificationsBlockedCard() {
   }, []);
 
   /**
-   * **Ask first, and only fall back to settings when Android will not ask.**
+   * **Ask first, and only fall back to settings when the phone will not ask.**
    *
    * `hasPermission === false` covers three states that look identical from
    * here: never asked, denied once, and blocked for good. Only the last needs
@@ -69,7 +76,7 @@ export function NotificationsBlockedCard() {
   const turnOn = useCallback(async () => {
     const outcome = await requestPermissionDetailed();
     /**
-     * **Only when Android will not ask again.** Following an ordinary decline
+     * **Only when the phone will not ask again.** Following an ordinary decline
      * with a second dialog offering system settings is nagging, and is the
      * exact "Android asks twice" complaint the `rationale` removal in
      * `useNotificationPermission` exists to fix. Somebody who just said no has
@@ -88,11 +95,8 @@ export function NotificationsBlockedCard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // **iOS is not this problem.** It has no equivalent permanent block for the
-  // Live Activity path, and `hasPermission` is hard-coded true there — so a
-  // card would be dead weight rather than reassurance.
-  if (Platform.OS !== "android") return null;
-  // `null` means the check has not finished. Showing an alarming card while the
+  // `null` means the check has not finished, or, on iOS, that nobody has been
+  // asked yet. Showing an alarming card while the
   // answer is still unknown is how somebody is told their app is broken when it
   // is not.
   if (hasPermission !== false) return null;
