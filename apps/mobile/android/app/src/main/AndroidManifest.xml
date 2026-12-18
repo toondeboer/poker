@@ -42,6 +42,14 @@
         <data android:scheme="com.toondeboer.pokerkit"/>
         <data android:scheme="pokerkit"/>
       </intent-filter>
+      <!-- Board invites: https://poker-timer.toondeboer.com/join#<code>. Verified against
+           the site's /.well-known/assetlinks.json, so they open here without asking. -->
+      <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https" android:host="poker-timer.toondeboer.com" android:path="/join"/>
+      </intent-filter>
     </activity>
   </application>
 </manifest>
