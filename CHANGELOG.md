@@ -23,6 +23,9 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   a new password, and you're signed in. Accounts made with Google or Apple have no password and keep
   using that button.
 
+- iOS: **Settings says when notifications are off**, with a button to turn them back on, as it already
+  did on Android. Without them a round ends without a sound while the app is in the background.
+
 - **Crash and error reports.** When the app crashes or something goes wrong in it, it reports that to
   Sentry, on servers in the EU. A report holds the error, the screens before it and the type of device. It
   never holds an account, email address, player name or board. There is no usage tracking.
@@ -72,6 +75,10 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 - iOS: **the round-end notification no longer goes missing after you look at the app.** Returning to the
   app during a round, or just opening Control Center, cancelled it, so the round ended without a sound
   unless the app was open. Dismissing the round-end alert now also stops the notification from repeating.
+
+- **Reset now clears the timer from the Lock Screen** (iOS) and the notification list (Android). A paused
+  card used to come straight back and stay there until it was swiped away. It returns when the next
+  round starts.
 
 ### Security
 
