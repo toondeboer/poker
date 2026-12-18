@@ -59,20 +59,6 @@ notifications, the consent form and ads all worked in it.
 
 ## Carried into 1.2.3 — still open from the 1.2.0 release review
 
-- ⬜ **There is no "notifications are off" card on iOS, and `hasPermission` is hard-coded `true`
-  there.** Raised while running §6 on TestFlight, where the card's absence is _correct_ and the row
-  passes — `NotificationsBlockedCard` returns `null` off Android by design.
-
-  **Android's version exists because denial there is catastrophic and silent**: a second denial
-  blocks `POST_NOTIFICATIONS` permanently, the foreground service then refuses to start, and the
-  background timer stops with no dialog and no way back. iOS does not have that failure — the Live
-  Activity path does not depend on the permission, so a denied user still gets the clock on screen.
-
-  What a denied iOS user _does_ lose is the expiry alert while backgrounded, which is not nothing.
-  Adding a card would mean first making `hasPermission` a real check on iOS rather than a constant,
-  so it is not a UI-only change. Deliberately not done in 1.2.0: new behaviour in a release
-  candidate, for a smaller failure than the one the Android card answers.
-
 - ⬜ **Nothing notices when prod's alarm topic has no subscribers.** Found on 2026-09-19 filing a
   report for §15b: the report landed, the metric filter raised `ContentReports`, the alarm went
   `OK → ALARM` — and SNS delivered to **nobody**, because
