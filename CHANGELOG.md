@@ -19,6 +19,10 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ### Added
 
+- **Forgot your password?** Signing in with email now has a way back: the app emails a code, you choose
+  a new password, and you're signed in. Accounts made with Google or Apple have no password and keep
+  using that button.
+
 - **Crash and error reports.** When the app crashes or something goes wrong in it, it reports that to
   Sentry, on servers in the EU. A report holds the error, the screens before it and the type of device. It
   never holds an account, email address, player name or board. There is no usage tracking.
