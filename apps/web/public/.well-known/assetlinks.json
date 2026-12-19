@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.toondeboer.pokerkit",
+      "sha256_cert_fingerprints": [
+        "62:76:08:8C:7E:1B:47:38:01:73:1D:3A:4F:8F:15:6A:75:33:6E:23:9D:2A:09:4D:F6:E6:32:E0:82:22:26:F4"
+      ]
+    }
+  }
+]
