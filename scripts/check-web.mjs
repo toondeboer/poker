@@ -103,6 +103,36 @@ for (const [page, heading] of [
     assert.ok(found.includes(heading), `its heading is "${found}"`);
   });
 }
+await check("/join is the invite page, kept out of search", async () => {
+  const answer = await get("/join");
+  assert.equal(answer.status, 200);
+  assert.match(answer.text, /<meta name="robots" content="noindex, nofollow"/);
+  // The invite code is in the address: nothing from elsewhere may run here.
+  for (const host of ["googletagmanager", "googlesyndication", "ko-fi"]) {
+    assert.ok(!answer.text.includes(host), `it loads ${host}`);
+  }
+});
+await check("Apple's file lets the app open invite links", async () => {
+  const answer = await get("/.well-known/apple-app-site-association");
+  assert.equal(answer.status, 200);
+  assert.match(answer.header("content-type"), /application\/json/);
+  const [details] = JSON.parse(answer.text).applinks.details;
+  assert.ok(details.appIDs.includes("T288PUUUC8.com.toondeboer.pokerkit"));
+  assert.ok(details.components.some((part) => part["/"] === "/join"));
+});
+await check("Android's file lets the app open invite links", async () => {
+  const answer = await get("/.well-known/assetlinks.json");
+  assert.equal(answer.status, 200);
+  assert.match(answer.header("content-type"), /application\/json/);
+  const [link] = JSON.parse(answer.text);
+  assert.ok(
+    link.relation.includes("delegate_permission/common.handle_all_urls"),
+  );
+  assert.equal(link.target.package_name, "com.toondeboer.pokerkit");
+  // Play's app signing key, not the upload key EAS holds: phones run the copy
+  // Google re-signed. Play Console → App integrity → App signing.
+  assert.equal(link.target.sha256_cert_fingerprints.length, 1);
+});
 await check("/support has Play's account deletion part", async () =>
   assert.match((await get("/support")).text, /id="delete-account"/),
 );

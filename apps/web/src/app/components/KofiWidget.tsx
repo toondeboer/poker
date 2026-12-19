@@ -1,7 +1,9 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { KOFI_USERNAME } from "@/lib/monetization";
+import { isPrivatePage } from "@/lib/privatePages";
 
 declare global {
   interface Window {
@@ -19,7 +21,9 @@ declare global {
  */
 export default function KofiWidget() {
   const username = KOFI_USERNAME;
-  if (!username) return null;
+  // Nothing third-party on a page that holds an invite code: see privatePages.
+  const isPrivate = isPrivatePage(usePathname());
+  if (isPrivate || !username) return null;
 
   return (
     <Script

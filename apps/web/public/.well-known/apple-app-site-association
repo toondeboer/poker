@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["T288PUUUC8.com.toondeboer.pokerkit"],
+        "components": [
+          {
+            "/": "/join",
+            "comment": "Board invites. The code is after the #, which the app reads."
+          }
+        ]
+      }
+    ]
+  }
+}

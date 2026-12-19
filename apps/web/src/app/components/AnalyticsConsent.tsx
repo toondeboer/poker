@@ -1,7 +1,9 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useAnalyticsConsent } from "@/hooks/useAnalyticsConsent";
+import { isPrivatePage } from "@/lib/privatePages";
 
 const GA_MEASUREMENT_ID = "G-13MH57QZWG";
 
@@ -12,6 +14,11 @@ const GA_MEASUREMENT_ID = "G-13MH57QZWG";
  */
 export default function AnalyticsConsent() {
   const { consent, hydrated, choose } = useAnalyticsConsent();
+  // Nothing third-party on a page that holds an invite code: see privatePages.
+  const isPrivate = isPrivatePage(usePathname());
+
+  // No banner either: there is nothing on this page to agree to.
+  if (isPrivate) return null;
 
   return (
     <>

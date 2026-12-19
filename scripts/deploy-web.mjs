@@ -124,4 +124,12 @@ run(
   ...["s3", "cp", out, bucket, "--recursive", quiet, ...checkEveryTime],
   ...["--exclude", "*", "--include", "*.html"],
 );
+// Apple reads this file to let the app open invite links, and wants JSON. Its
+// name has no extension, so the upload above guessed a binary type for it.
+const appleLinks = ".well-known/apple-app-site-association";
+run(
+  "aws",
+  ...["s3", "cp", join(out, appleLinks), `${bucket}/${appleLinks}`, quiet],
+  ...["--content-type", "application/json", ...checkEveryTime],
+);
 console.log("The website is online.");
