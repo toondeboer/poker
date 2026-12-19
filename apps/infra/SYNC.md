@@ -212,12 +212,14 @@ thing that needs one.
 
 ## Open, and worth settling before code
 
-**Joining is by a link, or by the same code pasted** — decided, and built on both sides. The host
-shares `https://poker-timer.toondeboer.com/join#<token>` with the 32-character token also written
-out; the link opens the app (universal links, App Links) or, without it, the website's `/join` page,
-and the code can always be pasted into _Groups → Join a board_. Redeeming it writes the membership.
-The token is its own partition (`INVITE#<token>`) because whoever is redeeming it does not know the
-group id yet; any other keying is a scan.
+**Joining is by a pasted code, and the app can also open a link** — decided, and built on both
+sides. The host shares the 32-character token, and whoever receives it pastes it into _Groups → Join
+a board_. Since 1.2.3 the app also opens `https://<site>/join#<token>` (universal links, App Links),
+and the website's `/join` page catches the tap without the app, but **the app does not send links
+yet**: the only domain is `poker-timer.toondeboer.com`, and Toon does not want his name on every
+shared invite. Redeeming the token writes the membership. The token is its own partition
+(`INVITE#<token>`) because whoever is redeeming it does not know the group id yet; any other keying
+is a scan.
 
 - **A long random token, not the six-character join code.** That code is built to be read across a
   table and deliberately drops `O`/`0`, `I`/`1` and `S`/`5` — it is short because it is spoken, and
@@ -225,8 +227,7 @@ group id yet; any other keying is a scan.
   board's whole history. A code that is pasted rather than spoken can carry real entropy, and does.
 - **Why the token is after the `#`.** A browser never sends that part to the server, so the token is
   not in CloudFront's logs or a chat app's link preview, and the `/join` page loads no third-party
-  script that could read it. Since 1.2.3; before that, invites were a pasted code only, because a
-  `pokerkit://` link does nothing for somebody without the app.
+  script that could read it.
 - **The deep link still works** (`pokerkit://join/<token>`, which the `/join` page's "open in the
   app" button uses), and `readInviteCode` accepts a pasted link as readily as a bare code.
 

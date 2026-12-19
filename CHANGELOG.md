@@ -27,11 +27,12 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   a new password, and you're signed in. Accounts made with Google or Apple have no password and keep
   using that button.
 
-- **Invite links open the app.** Sharing a board now sends `https://poker-timer.toondeboer.com/join#…`
-  as well as the code. With the app installed the link opens it at "Join this board"; without it, the
-  website's new `/join` page shows the code to paste and the way to the stores. The code is after the
-  `#`, so it never reaches the website's server, and that page loads no analytics or ads. The website
-  half (the page, and the files Apple and Google read) shipped to `main` ahead of the app.
+- **The app can open invite links**, ready for a later version that sends them: a tapped
+  `…/join#<code>` link opens "Join this board", and without the app the website's new `/join` page shows
+  the code to paste and the way to the stores. The code is after the `#`, so it never reaches the
+  website's server, and that page loads no analytics or ads. **Sharing a board still sends the code
+  alone**: the only domain for the link has the developer's name in it, so links wait for a neutral one.
+  The website half (the page, and the files Apple and Google read) is live on `main`.
 
 - iOS: **Settings says when notifications are off**, with a button to turn them back on, as it already
   did on Android. Without them a round ends without a sound while the app is in the background.
