@@ -95,6 +95,11 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
   including the critical one (`cross-spawn`, `ws`, `semver`, `terser`, `node-forge`, `vitest`). All are
   build and test tools, except `semver`, which the app only uses to compare its own version numbers. The
   11 that stay open are listed in `ROADMAP.md`.
+- Crash reports: cleaning a report before it leaves the phone could take seconds on a very long error
+  message, because three of the patterns that remove links, email addresses and ids retried from every
+  character. They now take one pass. Inviting by code had the same problem in three smaller places
+  (trailing punctuation and slashes). Found by CodeQL. Its last alert goes too: a test transport used
+  only in development now numbers its sessions instead of drawing a random id.
 
 ## [1.2.2] - 2026-12-15 — iOS & Android
 

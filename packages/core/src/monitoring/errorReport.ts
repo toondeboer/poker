@@ -38,23 +38,62 @@ const KEPT_CRUMB_DATA = ["method", "status_code", "url"];
 /** Placeholder instead of the phone's address, so no location is derived. */
 const NO_ADDRESS = "0.0.0.0";
 
+/**
+ * Cuts everything after `?` or `#` in each link: sign-in redirects carry codes
+ * there.
+ *
+ * **A loop over words, not one regular expression.** The pattern this replaced,
+ * `scheme://path[?#]rest`, backtracked on a long run of `a://a://…` and could
+ * stall the app while it was writing a crash report (CodeQL
+ * js/polynomial-redos). Splitting on whitespace and quotes first is linear, and
+ * so is everything done to each word.
+ */
+const withoutLinkQueries = (text: string): string =>
+  text
+    .split(/(\s+|["'])/)
+    .map((word) => {
+      const scheme = word.indexOf("://");
+      if (scheme < 1 || !/[a-z0-9+.-]/i.test(word[scheme - 1])) return word;
+      const query = word.slice(scheme + 3).search(/[?#]/);
+      return query === -1 ? word : word.slice(0, scheme + 3 + query);
+    })
+    .join("");
+
+/**
+ * `[id]` for a word that looks like an id or a token: at least 12 characters,
+ * with letters and digits both, once the `-` and `_` at its ends are set aside.
+ * Those ends are kept, so `-abc…123-` stays recognisably dashed.
+ */
+const scrubId = (word: string): string => {
+  let start = 0;
+  let end = word.length;
+  while (start < end && "-_".includes(word[start])) start += 1;
+  while (end > start && "-_".includes(word[end - 1])) end -= 1;
+  const core = word.slice(start, end);
+  return core.length >= 12 && /\d/.test(core) && /[a-z]/i.test(core)
+    ? `${word.slice(0, start)}[id]${word.slice(end)}`
+    : word;
+};
+
 /** Removes addresses, codes and ids from a piece of text. */
 export const scrubText = (text: string): string =>
-  text
-    // Everything after ? or # in a link: sign-in redirects carry codes there.
-    .replace(/([a-z][a-z0-9+.-]*:\/\/[^\s"'?#]*)[?#][^\s"']*/gi, "$1")
-    .replace(/[^\s"'<>(),;:/=]+@[^\s"'<>(),;:/]+/g, "[email]")
+  withoutLinkQueries(text)
+    // Starts only where a word does: without the look-behind it retried from
+    // every character of a long run with no @ in it, which took seconds.
+    .replace(
+      /(?<![^\s"'<>(),;:/=])[^\s"'<>(),;:/=]+@[^\s"'<>(),;:/]+/g,
+      "[email]",
+    )
     .replace(/ExponentPushToken\[[^\]]*\]/g, "[token]")
     // Invite links and API paths. An invite code gives access to a whole board.
     .replace(
       /\b(join|invites|groups|members|players|games|sessions)(\/|%2F)[^/?#\s"'%&]+/gi,
       "$1$2[id]",
     )
-    // Ids and tokens anywhere else: long, with both letters and digits.
-    .replace(
-      /\b(?=[\w-]*\d)(?=[\w-]*[a-z])[a-z0-9][\w-]{10,}[a-z0-9]\b/gi,
-      "[id]",
-    );
+    // Ids and tokens anywhere else: long, with both letters and digits. One
+    // pass over words and a check on each: the single pattern this replaced
+    // looked ahead from every word boundary and took seconds on `a-a-a-…`.
+    .replace(/[\w-]+/g, scrubId);
 
 /** A recorded step without private data, or null when its kind isn't sent. */
 export function scrubCrumb<T extends Crumb>(crumb: T): T | null {

@@ -42,6 +42,27 @@ describe("scrubText", () => {
     expect(scrubText("sent to ExponentPushToken[abc]")).toBe("sent to [token]");
   });
 
+  it("cuts the query from every link, and from links inside quotes", () => {
+    expect(
+      scrubText(`"https://a.example/x?token=${CODE}" then b://y#${CODE}.`),
+    ).toBe(`"https://a.example/x" then b://y`);
+    // Not a link: nothing before the ://, or no ? or # after it.
+    expect(scrubText("://x?y and plain text?")).toBe("://x?y and plain text?");
+  });
+
+  it("stays fast on long hostile text", () => {
+    // What CodeQL showed would stall the old pattern: runs that look like the
+    // start of a link and never finish one.
+    const started = Date.now();
+    scrubText("a://".repeat(50_000));
+    scrubText("a".repeat(200_000));
+    scrubText(`${"a.".repeat(100_000)}://x`);
+    scrubText("a-".repeat(100_000));
+    scrubText(`${"-".repeat(200_000)}a1`);
+    scrubText("a@".repeat(100_000));
+    expect(Date.now() - started).toBeLessThan(1_000);
+  });
+
   it("leaves ordinary messages readable", () => {
     for (const text of [
       "undefined is not an object (evaluating 'levels[12].small')",

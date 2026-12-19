@@ -42,8 +42,15 @@ notifications, the consent form and ads all worked in it.
 - ⬜ **Real phones**, iPhone and Android: sound, notifications, Live Activities, full-screen ads, iPad.
 - ⬜ **Check which Xcode EAS picks** before the first cloud build: `image` is unset in `eas.json`, so EAS
   chooses it from the SDK, and it has to be Xcode 27 or later.
-- ⬜ **Check that the Dependabot alerts close** once this is on `main`. `image-size`,
-  `decode-uri-component`, `glob` and `uuid` are gone from the lockfile.
+- ⬜ **Check that the Dependabot alerts close** once this is on `main`. Six should: `image-size`,
+  `decode-uri-component`, `zod` 3 and `uuid` are gone from the lockfile. Five stay, checked on
+  2026-12-19:
+  - `glob` 13.0.7 and `minimatch` 10.2.6 (four alerts). They came back with Sentry's bundler plugin and
+    `@expo/fingerprint`, which accept only `^13` and `^10`; the fixes are in glob 14 and minimatch 11, so
+    there is nothing to update to without an override. Build tools only, run on our own patterns. Wait for
+    upstream.
+  - `minimatch` 11.0.9 bundled inside `aws-cdk-lib` (one, low). Fixed by `aws-cdk-lib` 2.279.0, inside
+    `apps/infra`'s range. An infra PR into `main`, with a `cdk diff`; nothing to do with the app.
 - **Do this before Sentry** (below), so Sentry's native module is added once, to the new SDK.
 
 **Worth knowing later:**
