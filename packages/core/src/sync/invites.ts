@@ -43,13 +43,18 @@ export const isInviteToken = (value: unknown): value is string =>
   typeof value === "string" && TOKEN.test(value);
 
 /**
- * Build the link to share.
+ * Build the link to share: `https://…/join#<token>`.
  *
- * @param base Where the link points — an `https://` site, or the app's own
+ * **The token goes after the `#`, never in the path.** A browser does not send
+ * that part to the server, so a link opened on the website leaves no code in
+ * its logs, and a chat app that fetches a preview never sees it either. That
+ * matters because an invite never expires.
+ *
+ * @param base Where the link points: the website, or the app's own
  *   `pokerkit://` scheme. **A custom scheme only works for somebody who already
- *   has the app**; a link sent to somebody who does not is a link that does
- *   nothing at all, which is most of the point of an invite. Passing an https
- *   base is what fixes that, and needs universal links configured either side.
+ *   has the app.** The website works for everybody: with the app installed the
+ *   phone opens the app (universal links and Android App Links, see
+ *   `+native-intent.tsx`), and otherwise `/join` shows the code to paste.
  */
 export const inviteUrlFor = (token: string, base: string): string => {
   // **`scheme://` is not a trailing slash.** Stripping them blindly turned
@@ -59,33 +64,42 @@ export const inviteUrlFor = (token: string, base: string): string => {
   const root = /:\/\/$/.test(base)
     ? base.slice(0, -1)
     : base.replace(/\/+$/, "");
-  return `${root}/${INVITE_PATH}/${encodeURIComponent(token)}`;
+  return `${root}/${INVITE_PATH}#${encodeURIComponent(token)}`;
 };
 
 /**
  * Pull the token back out of whatever the phone handed us.
  *
- * Deliberately forgiving about the shape of the URL and strict about the token:
- * a link arrives having been through a chat app, and the parts worth trusting
- * are the last path segment and nothing else.
+ * Two shapes: `…/join#<token>`, which is what the app shares from 1.2.3 on, and
+ * `…/join/<token>`, which the website's "open in the app" button and older
+ * links use. Deliberately forgiving about the rest of the URL and strict about
+ * the token: a link arrives having been through a chat app.
  *
  * `null` for anything that is not an invite, which includes every other deep
  * link the app handles.
  */
 export const tokenFromUrl = (url: string): string | null => {
-  // Query and fragment first: a mail client that appends `?utm_source=…` must
-  // not turn a good token into a bad one.
-  const withoutQuery = url.split(/[?#]/)[0];
-  const segments = withoutQuery.split("/").filter((part) => part.length > 0);
+  const hashAt = url.indexOf("#");
+  const address = hashAt === -1 ? url : url.slice(0, hashAt);
+  const fragment = hashAt === -1 ? "" : url.slice(hashAt + 1);
+  // The query goes: a mail client that appends `?utm_source=…` must not turn a
+  // good token into a bad one.
+  const segments = address
+    .split("?")[0]
+    .split("/")
+    .filter((part) => part.length > 0);
   const last = segments[segments.length - 1];
   const before = segments[segments.length - 2];
-  // The path segment before it has to say `join`, or any deep link at all would
-  // be read as an invite — `pokerkit://account` would send "account" to the
-  // server as a token.
-  if (!last || before?.toLowerCase() !== INVITE_PATH) return null;
-  let decoded = last;
+  // A path segment has to say `join`, or any deep link at all would be read as
+  // an invite: `pokerkit://account` would send "account" to the server as a
+  // token.
+  let candidate: string | undefined;
+  if (last?.toLowerCase() === INVITE_PATH) candidate = fragment.split("?")[0];
+  else if (before?.toLowerCase() === INVITE_PATH) candidate = last;
+  if (!candidate) return null;
+  let decoded = candidate;
   try {
-    decoded = decodeURIComponent(last);
+    decoded = decodeURIComponent(candidate);
   } catch {
     // A malformed escape is not a token. Fall through to the check below rather
     // than throwing at whoever tapped the link.

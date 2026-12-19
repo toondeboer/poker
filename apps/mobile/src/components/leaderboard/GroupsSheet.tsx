@@ -4,10 +4,12 @@ import { useRouter } from "expo-router";
 import { Alert, Keyboard, Share, StyleSheet, Text, View } from "react-native";
 import {
   hostRefusal,
+  inviteUrlFor,
   joinRefusal,
   MAX_GROUPS,
   messageForRejection,
   readInviteCode,
+  SITE_URL,
 } from "@poker/core";
 import { useLeaderboard } from "@/src/contexts/LeaderboardContext";
 import { accountsAreReal, useAuth } from "@/src/contexts/AuthContext";
@@ -266,11 +268,11 @@ export function GroupsSheet({
         return;
       }
       /**
-       * **The code, not a link.** A `pokerkit://` link only opens for somebody
-       * who already has the app, which is most of the point of an invite gone —
-       * and an `https://` one needs a domain, universal links and a page to
-       * catch the tap. The code needs none of that and gives up no entropy: it
-       * is the same 32-character token either way.
+       * **A link first, and the code as well.** The link opens the app for
+       * somebody who has 1.2.3 or later, and the website's `/join` page for
+       * everybody else, which shows the code and the way to the stores. The code
+       * is in the message too, for whoever cannot follow a link: it is the same
+       * token either way, and `readInviteCode` takes the last one it finds.
        */
       /**
        * **The name the stores actually use**, which is neither the name on the
@@ -280,8 +282,9 @@ export function GroupsSheet({
        * `STORE_LISTING.md` is the source of truth for it.
        */
       const message =
-        `Join "${name}" on Poker Blinds Timer & Buzzer.\n\n` +
-        `Paste this code into Leaderboard → Groups → Join a board:\n\n${token}`;
+        `Join "${name}" on Poker Blinds Timer & Buzzer:\n\n` +
+        `${inviteUrlFor(token, SITE_URL)}\n\n` +
+        `Or paste this code into Leaderboard → Groups → Join a board:\n\n${token}`;
       try {
         await Share.share({ message });
       } catch {

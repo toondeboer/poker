@@ -17,7 +17,21 @@
         "foregroundImage": "./src/assets/images/icon-adaptive-foreground.png",
         "backgroundColor": "#0D3827"
       },
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "poker-timer.toondeboer.com",
+              "path": "/join"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "experiments": {
       "typedRoutes": true
@@ -73,7 +87,8 @@
         "com.apple.security.application-groups": [
           "group.com.toondeboer.pokerkit"
         ]
-      }
+      },
+      "associatedDomains": ["applinks:poker-timer.toondeboer.com"]
     }
   }
 }

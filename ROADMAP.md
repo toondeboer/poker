@@ -733,8 +733,6 @@ The architecture, observability, environments, deploys and cost model are in
   wrong destroys somebody's season, so nothing does. Cleaning them up wants a deliberate sweep.
 - ⬜ **Whoever inherits a group has to be told.** Being silently made responsible for a board is
   indistinguishable from a bug, and this is the first thing in the app to need a notification path.
-- ⬜ **Invite links need universal links to work from a phone.** `pokerkit://` is owned by the Expo
-  dev launcher, so a cold-launch deep link cannot even be tested from a dev client.
 - ⬜ **Hide My Email revocation is invisible to the backend.** If somebody turns their relay address
   off, mail to them stops and password reset fails silently. Apple's server-to-server notification
   endpoint is what would tell us, and it is deliberately not built — worth it only once there are
