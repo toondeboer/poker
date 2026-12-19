@@ -18,8 +18,8 @@ failed at signing before Associated Domains was enabled on the App ID.
 **Only the fields below change**, plus App Privacy and Data Safety, which Toon updated for the crash
 reports on 2026-12-19 (see [App Privacy and Data Safety](#3-app-privacy-asc-and-data-safety-play)). Name,
 subtitle, keywords, promotional text, descriptions, screenshots and age rating stay as they are. The
-descriptions say a board is shared by "send a code, they paste it in", which stays true: the code is
-still in every invite, next to the link.
+descriptions say a board is shared by "send a code, they paste it in", which is exactly what 1.2.3
+does: it can open invite links, but does not send them yet (see ROADMAP.md).
 
 ### iOS — App Store Connect, on a new 1.2.3 version page
 
@@ -30,8 +30,6 @@ still in every invite, next to the link.
    [Field rules](#field-rules-what-each-store-actually-accepts)).
 
 ```
-• Invite links: sharing a board now sends a link. Tapping it opens Poker Timer at "Join this board". Without the app, it shows the code and the way to the App Store.
-
 • Forgot your password? Signing in with email now has a way back: you get a code by email and choose a new password.
 
 • Settings now tells you when notifications are off, with a button to turn them back on, so a round never ends in silence.
@@ -49,7 +47,7 @@ still in every invite, next to the link.
 Thanks for playing — feedback always welcome.
 ```
 
-`923` chars, against a 4,000 limit.
+`756` chars, against a 4,000 limit.
 
 5. **App Review Information → Notes:** keep the paragraph about money that is already there, and
    replace the "New in this version" part below it with this:
@@ -57,7 +55,6 @@ Thanks for playing — feedback always welcome.
 ```
 New in this version:
 
-- Invite links. A Club subscriber who shares a board now sends a link of the form https://poker-timer.toondeboer.com/join#<code>, together with the code itself. With the app installed, the link opens the app at "Join this board" (Universal Links); without it, the web page shows the code and a link to the App Store. Joining is free and needs a signed-in account; sharing needs Club. No product is new.
 - Password reset for email sign-in: "Forgot password?" on the email sign-in screen sends a code by email, the user chooses a new password and is signed in. Accounts made with Apple or Google have no password and are not offered this.
 - Crash and error reports, sent to Sentry on servers in the EU. A report holds no account, email address, player name or board, and nothing is used for tracking. App Privacy declares Crash Data and Other Diagnostic Data, for App Functionality, not linked to the user.
 - When notifications are off, Settings shows a card whose button opens the Settings app.
@@ -73,7 +70,6 @@ New in this version:
 3. **Release notes:** paste this.
 
 ```
-🔗 Invite links: tap a shared board link to join it in the app.
 🔑 Forgot your password? Reset it with a code sent by email.
 🔔 The round-end alert no longer covers an ad's close button.
 🧹 Reset now clears the timer notification.
@@ -81,7 +77,7 @@ New in this version:
 🛠 Crash reports help us fix problems. They never hold your account or names.
 ```
 
-`359` chars, against a 500 limit. The console counts UTF-16 code units; emoji outside the
+`295` chars, against a 500 limit. The console counts UTF-16 code units; emoji outside the
 basic plane count twice, and this number already does.
 
 4. **Rollout:** 100%, or start lower and raise it.

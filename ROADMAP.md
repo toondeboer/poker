@@ -740,6 +740,21 @@ The architecture, observability, environments, deploys and cost model are in
   wrong destroys somebody's season, so nothing does. Cleaning them up wants a deliberate sweep.
 - ⬜ **Whoever inherits a group has to be told.** Being silently made responsible for a board is
   indistinguishable from a bug, and this is the first thing in the app to need a notification path.
+- ⬜ **Invite links need a domain without Toon's name in it.** Since 1.2.3 the app opens
+  `https://<site>/join#<token>` (iOS associated domains, Android App Links, `+native-intent.tsx`), and
+  the website serves `/join`, `apple-app-site-association` and `assetlinks.json`. But the app still
+  **shares only the code**, because the only domain is `poker-timer.toondeboer.com` and Toon does not
+  want his name on every shared invite. Decided 2026-12-19 not to buy one yet: it costs ~€10–15 a year,
+  about two Pro sales. When there is one:
+  - serve the site on it too (a second alias and certificate on the CloudFront distribution in
+    `webStack.ts`; DNS records at whichever registrar, or a Route 53 zone);
+  - change the host in `PokerTimer.entitlements`, the `/join` intent filter in `AndroidManifest.xml`,
+    and both in `app.json`;
+  - put `inviteUrlFor(token, <domain>)` back above the code in `GroupsSheet.tsx`'s share message;
+  - add back the test rows for a link opened without the app, and on an older version.
+
+  The tapped link was checked on candidate 2 of 1.2.3 on both phones, with a hand-made link.
+
 - ⬜ **Hide My Email revocation is invisible to the backend.** If somebody turns their relay address
   off, mail to them stops and password reset fails silently. Apple's server-to-server notification
   endpoint is what would tell us, and it is deliberately not built — worth it only once there are
