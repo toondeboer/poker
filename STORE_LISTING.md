@@ -11,9 +11,9 @@ and the ones that sit exactly on a limit say so.
 
 ## Submitting 1.2.3 — everything to paste
 
-**Candidate 2:** iOS **1.2.3 (43)** and Android **1.2.3 (30)**, built from `d594041` on 2026-12-19.
-Candidate 1 (iOS 41, Android 29) is superseded; do not pick it. iOS 42 does not exist: that build
-failed at signing before Associated Domains was enabled on the App ID.
+**Candidate 3:** iOS **1.2.3 (44)** and Android **1.2.3 (31)**, built from `8c593ef` on 2026-12-19.
+Candidates 1 and 2 (iOS 41 and 43, Android 29 and 30) are superseded; do not pick them. iOS 42 does not
+exist: that build failed at signing before Associated Domains was enabled on the App ID.
 
 **Only the fields below change**, plus App Privacy and Data Safety, which Toon updated for the crash
 reports on 2026-12-19 (see [App Privacy and Data Safety](#3-app-privacy-asc-and-data-safety-play)). Name,
@@ -24,7 +24,7 @@ does: it can open invite links, but does not send them yet (see ROADMAP.md).
 ### iOS — App Store Connect, on a new 1.2.3 version page
 
 1. **Create the version:** the **+** next to _iOS App_, version number `1.2.3`.
-2. **Build:** select **1.2.3 (43)**.
+2. **Build:** select **1.2.3 (44)**.
 3. **In-App Purchases and Subscriptions:** nothing to add. No product is new in this version.
 4. **What's New in This Version:** paste this. No emoji, on purpose (see
    [Field rules](#field-rules-what-each-store-actually-accepts)).
@@ -65,7 +65,7 @@ New in this version:
 ### Android — Play Console
 
 1. **Publishing overview:** check that **managed publishing is on**.
-2. **Test and release → Testing → Internal testing**, on release **1.2.3 (30)**: **Promote release
+2. **Test and release → Testing → Internal testing**, on release **1.2.3 (31)**: **Promote release
    → Production**.
 3. **Release notes:** paste this.
 
