@@ -9,11 +9,14 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import {
   boardIsVisible,
+  formatDay,
   formatPlace,
   formatStandingsSummary,
   playerNameRejection,
@@ -135,9 +138,9 @@ export function LeaderboardScreen() {
   const [claimError, setClaimError] = useState<string | null>(null);
   const [name, setName] = useState("");
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const scrollOffsetRef = useRef(0);
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
 
   const { keyboardInset } = useKeyboardFocusScroll({
     scrollBy: (delta) =>
@@ -544,7 +547,7 @@ export function LeaderboardScreen() {
           <CardContent>
             <View style={styles.list}>
               {results.slice(0, 10).map((result) => {
-                const when = new Date(result.playedAt).toLocaleDateString();
+                const when = formatDay(result.playedAt);
                 const winner = players.find(
                   (player) =>
                     player.id ===

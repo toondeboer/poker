@@ -9,7 +9,6 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { SystemBars } from "react-native-edge-to-edge";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -202,8 +201,6 @@ export default function PokerTimer() {
 
   return (
     <View style={styles.container}>
-      <SystemBars style="light" />
-
       {/* Background Gradient */}
       <LinearGradient
         colors={getGradientColors() as any}

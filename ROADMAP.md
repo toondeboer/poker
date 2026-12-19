@@ -22,151 +22,49 @@ included**. 1.2.2 was accepted and does not need it.
 
 **It is not just a newer Xcode.** An app built with the iOS 27 SDK that has not adopted UIKit's
 scene-based life cycle [fails to launch](https://developer.apple.com/forums/thread/813300) (Apple
-staff). Ours has not: `AppDelegate.swift` creates the window itself, and `Info.plist` has no
-`UIApplicationSceneManifest`.
+staff). 1.2.2 has not adopted it.
 
-- **The route is Expo SDK 56 → 58**, which is
-  [built for iOS 27](https://expo.dev/changelog/sdk-58) and brings React Native 0.88. Every native
-  package we use has a version that fits; see "What SDK 58 needs from us" below.
-- **The scene changes are ours to make by hand**, because `apps/mobile/ios` is committed. Expo's
-  prebuild now generates a `SceneDelegate.swift` and the `Info.plist` entry, and moves creating the
-  window out of `AppDelegate.swift`. App delegate callbacks are delivered differently too, which
-  affects our deep-link and universal-link handlers.
-- **Do not set `image` to `latest` in `eas.json` before then.** It is unset today, so EAS picks the
-  image for SDK 56 (Xcode 26.4). `latest` is
-  [now Xcode 27.1](https://docs.expo.dev/build-reference/infrastructure/), so a build could succeed
-  and then not open on iOS 27.
-- **Retest on phones:** join links (cold and warm launch), notifications, Live Activities,
-  full-screen ads, purchases and restore, and iPad. It also needs new dev clients on both platforms.
+**Where it stands (2026-12-17):** Expo SDK 58 and React Native 0.88 are in, with the scene life cycle
+adopted by hand. Built locally with Xcode 27.3 and run as a development build on iOS 27 simulators
+(iPhone 17, iPhone SE, iPad mini) and an Android 17 emulator. Working on both: the timer, join links
+with the app open and closed, the round-end notification, the ad consent form, banners, full-screen ads
+and closing them, and the blind editor's unsaved-changes question. Also the Live Activity on iOS and the
+foreground service on Android.
+
+An Android **release** build was made and run on the emulator too, because R8 now uses its optimizing
+preset (Android's build tools 9 dropped the old one) and a development build skips R8. Links, the timer,
+notifications, the consent form and ads all worked in it.
+
+**Still to do before it ships:**
+
+- ⬜ **Purchases and restore, on both platforms.** RevenueCat 11 moves Android to Play Billing 9, so every
+  purchase row needs a rerun on a Play track.
+- ⬜ **Real phones**, iPhone and Android: sound, notifications, Live Activities, full-screen ads, iPad.
+- ⬜ **Check which Xcode EAS picks** before the first cloud build: `image` is unset in `eas.json`, so EAS
+  chooses it from the SDK, and it has to be Xcode 27 or later.
+- ⬜ **Check that the Dependabot alerts close** once this is on `main`. Six should: `image-size`,
+  `decode-uri-component`, `zod` 3 and `uuid` are gone from the lockfile. Five stay, checked on
+  2026-12-19:
+  - `glob` 13.0.7 and `minimatch` 10.2.6 (four alerts). They came back with Sentry's bundler plugin and
+    `@expo/fingerprint`, which accept only `^13` and `^10`; the fixes are in glob 14 and minimatch 11, so
+    there is nothing to update to without an override. Build tools only, run on our own patterns. Wait for
+    upstream.
+  - `minimatch` 11.0.9 bundled inside `aws-cdk-lib` (one, low). Fixed by `aws-cdk-lib` 2.279.0, inside
+    `apps/infra`'s range. An infra PR into `main`, with a `cdk diff`; nothing to do with the app.
 - **Do this before Sentry** (below), so Sentry's native module is added once, to the new SDK.
-- Apple's other April 2027 rule, a minimum of iOS 15, is already met: the app requires 16.4.
 
-**Local iOS builds may be fixable sooner.** The `expo-modules-jsi` compile error described in
-`CLAUDE.md` is fixed upstream in 56.0.13 (2026-08-28), within SDK 56. Untried here, and it does not
-solve the launch problem above.
+**Worth knowing later:**
 
-### What SDK 58 needs from us — checked 2026-12-14
-
-Read from the published packages, changelogs and migration guides. **Nothing has been built yet.**
-Versions are the ones current that day.
-
-- **RevenueCat 10.4.4 → 11.1.1, not 12.** Version 12 drops CocoaPods, which our iOS build uses.
-  Version 11 moves Android to Play Billing 9, so every purchase and restore row needs a rerun.
-- **AdMob 16.3.4 → 17.6.0, and this one is required.** Version 16 presents from
-  `delegate.window`, which crashed the consent form under the scene life cycle
-  ([#908](https://github.com/invertase/react-native-google-mobile-ads/issues/908)). Version 17.6.0
-  needs React Native 0.86 or later.
-- **`useUnsavedChangesGuard` must move to `usePreventRemove`.** Expo Router 58
-  [removes `beforeRemove`](https://docs.expo.dev/router/migrate/sdk-57-to-58/), and our listener is
-  cast with `as never`, so the typecheck cannot catch it: the "Unapplied changes" dialog would just
-  stop appearing. `usePreventRemove` is exported publicly in 58, so do the swipe-back item below in
-  the same change.
-- **The scene change**, following
-  [Expo's guide](https://github.com/expo/fyi/blob/main/ios-scene-lifecycle.md):
-  - Add `SceneDelegate.swift` to the app target (not the widget) and a `UIApplicationSceneManifest`
-    to `Info.plist`.
-  - In `AppDelegate.swift`, conform to `ExpoReactNativeFactoryProvider`, and remove the window, the
-    `startReactNative` call and the manual `RCTLinkingManager` calls. Left in, those can deliver a
-    link twice.
-- **Android:** our Gradle wrapper is 8.13 and Expo's SDK 58 template uses 9.4.1, with `compileSdk` 37. Expect build errors here. R8 is already on for our release builds.
-- **Node 22.13 or later.** CI runs Node 20 in `ci.yml` and `infra.yml`, and the root `engines` field
-  says `>=20`.
-- **React 19.2.3 → 19.3.0**, in `apps/web` and `apps/mobile` together (see `CLAUDE.md`).
-- **Never run `expo prebuild` without `--no-clean` from SDK 57 on.** It now deletes and regenerates
-  `ios` and `android` by default, and ours hold hand-written code.
-- **It fixes a memory regression that 1.2.2 has.** `expo-doctor` says Hermes V1 in SDK 56 is affected,
-  and that the fix needs SDK 57 with `expo` 57.0.9 or later.
-- **Check the 11 Dependabot alerts left open on 2026-12-17.** None could be reached by an outsider in
-  what we ship, and none has a fix within our version ranges:
-  - `decode-uri-component` is in the app through `expo-router`, but links are read by Expo's own code,
-    which doesn't use it. Fixed in `expo-router` 58.
-  - `image-size`, `zod`, `glob` and `minimatch` are build tools. `uuid` is too, and is left on purpose
-    (see `CLAUDE.md`).
-- **Expected to keep working:** `RNLiveActivity` and `RNForegroundService`, because React Native 0.88
-  still loads old-style native modules. Keep the `guardReactLifecycle` overrides: the
-  `requireNonNull` calls they guard against are still there.
-
-**The main risk is layout.** iPhone apps built with the iOS 27 SDK are resizable, and orientation
-locks may not hold. `PokerTimer.tsx` measures and rescales itself, so check it at several sizes.
-
-**CocoaPods stopped accepting new versions in early December 2026.** The iOS libraries behind the
-AdMob and RevenueCat versions above were published in time. Later updates will need Swift Package
-Manager, which can wait until after 1.2.3.
-
-**Order:** 56 → 57, check that the app works, then 58. SDK 57 is also the fallback: its
-`ios.enableSceneSupport` option may be enough to meet the deadline. It refuses to edit an
-`AppDelegate.swift` that differs from Expo's template, so make that change by hand if it does.
+- **Stay on RevenueCat 11.** Version 12 drops CocoaPods, which our iOS build uses. CocoaPods stopped
+  accepting new versions in early December 2026, so later AdMob and RevenueCat updates need Swift
+  Package Manager. That can wait until after 1.2.3.
+- **AdMob 17 only offers Android a taller adaptive banner**, up to 150dp. We use Google's fixed sizes
+  there instead (see `BannerAdSlot.tsx`). The taller one might earn more, but it makes the timer smaller.
+- **SDK 57 is the fallback.** It is a step of its own in the history and also built and ran.
+- iPhone apps built with the iOS 27 SDK are resizable, and orientation locks may not hold.
+  `PokerTimer.tsx` measures and rescales itself.
 
 ## Carried into 1.2.3 — still open from the 1.2.0 release review
-
-- ⬜ **Android: the round-end heads-up blocks an open full-screen ad's ✕.** Found on 1.2.2's
-  candidate 2 emulator pass and accepted for 1.2.2 (it needs a round to end while an ad is up, and
-  Back still closes the ad). The app already knows when an ad is open (the interstitial's OPENED
-  and CLOSED events in `services/interstitial.ts`), so the fix is to post that one notification
-  without a heads-up — or not at all — while an ad is showing; the round-end alert is waiting when
-  the ad closes either way. Verify on an emulator with short levels, as in `RELEASE_TESTING.md` §16.
-
-- ⬜ **There is no password reset, and this file assumed there was.** Found on the 1.2.0 TestFlight
-  pass of §14, by looking for the button. `cognitoAuthProvider` has no `forgotPassword` or
-  `confirmForgotPassword`, `AuthContext` does not expose one, and no screen offers it — while the
-  sign-in decision record below says "Password reset stays SES's job". It was intended and never
-  built, which is why the checklist row expected it.
-
-  **Bounded by the linking case.** Signing in with a provider on the _same address_ returns you to
-  the _same_ account, so anyone whose address is a Google or Apple account already has a way back
-  in. The genuinely locked-out case is an address that is neither, with a forgotten password — and
-  email/password is the deliberate fallback path, not the primary one.
-
-  **Accepted for 1.2.0**: nobody is at risk on the day it ships, and two new Cognito calls plus a
-  screen and its error states is new surface in a candidate whose pass is nearly finished. When it
-  is built, mind that an account confirmed administratively is `email_verified: false` and Cognito
-  will refuse to send to it at all — a failure that reads exactly like broken mail.
-
-- ⬜ **Swipe-back does nothing in the blind editor while a draft is unapplied (iOS).** The 1.2.0 fix
-  for D6 turns the gesture off rather than making it work: `useUnsavedChangesGuard` sets
-  `gestureEnabled: false` whenever the guard is armed, so on iOS the header back button becomes the
-  only way out. Verified on candidate 5 — the screen can always be reopened now, which is what D6
-  was about — but a gesture that silently does nothing is a stopgap, not the finished behaviour.
-
-  **Why `beforeRemove` alone was not enough.** It works cleanly for a plain back event and not for
-  an interactive gesture: by the time the listener runs the swipe has already begun committing, and
-  re-dispatching its action after the screen springs back leaves the navigator's current route out
-  of step with what is on screen. That is what made the editor unreachable — pushing it read as
-  already-current and did nothing, with no error. Android is unaffected either way, since its back
-  is an event with no gesture in flight.
-
-  **What "working" should mean in 1.2.1:** swiping back with unapplied changes raises the same
-  Apply / Discard / Keep editing dialog the header button does, and the screen springs back intact
-  if the choice is to keep editing. The likely route is `usePreventRemove` from React Navigation,
-  which is the supported replacement for the `beforeRemove` + `preventDefault` pattern and is meant
-  to handle the interactive case — it ships inside
-  `expo-router/build/react-navigation/core` and is not re-exported publicly, so reaching it needs
-  care. Worth confirming against the gesture on a device before believing it; this is exactly the
-  class of thing that looks right in a simulator.
-
-- 🟡 **A Live Activity outlives the round that started it, and there is no Stop control.** Found on
-  the 1.2.0 TestFlight pass of §6. Reset leaves the card on the Lock Screen, and there is no Stop
-  button anywhere to clear it — swiping it away by hand is the only way. **Accepted for 1.2.0**: a
-  stale card is untidy rather than misleading, since it stops counting, and the cost of dismissing
-  it is one swipe.
-
-  Worth pairing with the existing decision that the Live Activity carries **no Pause/Resume/Stop
-  buttons** — that was built and then pulled, and this is the other half of the same gap: nothing on
-  the card controls the timer, and nothing in the app clears the card.
-
-- ⬜ **There is no "notifications are off" card on iOS, and `hasPermission` is hard-coded `true`
-  there.** Raised while running §6 on TestFlight, where the card's absence is _correct_ and the row
-  passes — `NotificationsBlockedCard` returns `null` off Android by design.
-
-  **Android's version exists because denial there is catastrophic and silent**: a second denial
-  blocks `POST_NOTIFICATIONS` permanently, the foreground service then refuses to start, and the
-  background timer stops with no dialog and no way back. iOS does not have that failure — the Live
-  Activity path does not depend on the permission, so a denied user still gets the clock on screen.
-
-  What a denied iOS user _does_ lose is the expiry alert while backgrounded, which is not nothing.
-  Adding a card would mean first making `hasPermission` a real check on iOS rather than a constant,
-  so it is not a UI-only change. Deliberately not done in 1.2.0: new behaviour in a release
-  candidate, for a smaller failure than the one the Android card answers.
 
 - ⬜ **Nothing notices when prod's alarm topic has no subscribers.** Found on 2026-09-19 filing a
   report for §15b: the report landed, the metric filter raised `ContentReports`, the alarm went
@@ -842,8 +740,21 @@ The architecture, observability, environments, deploys and cost model are in
   wrong destroys somebody's season, so nothing does. Cleaning them up wants a deliberate sweep.
 - ⬜ **Whoever inherits a group has to be told.** Being silently made responsible for a board is
   indistinguishable from a bug, and this is the first thing in the app to need a notification path.
-- ⬜ **Invite links need universal links to work from a phone.** `pokerkit://` is owned by the Expo
-  dev launcher, so a cold-launch deep link cannot even be tested from a dev client.
+- ⬜ **Invite links need a domain without Toon's name in it.** Since 1.2.3 the app opens
+  `https://<site>/join#<token>` (iOS associated domains, Android App Links, `+native-intent.tsx`), and
+  the website serves `/join`, `apple-app-site-association` and `assetlinks.json`. But the app still
+  **shares only the code**, because the only domain is `poker-timer.toondeboer.com` and Toon does not
+  want his name on every shared invite. Decided 2026-12-19 not to buy one yet: it costs ~€10–15 a year,
+  about two Pro sales. When there is one:
+  - serve the site on it too (a second alias and certificate on the CloudFront distribution in
+    `webStack.ts`; DNS records at whichever registrar, or a Route 53 zone);
+  - change the host in `PokerTimer.entitlements`, the `/join` intent filter in `AndroidManifest.xml`,
+    and both in `app.json`;
+  - put `inviteUrlFor(token, <domain>)` back above the code in `GroupsSheet.tsx`'s share message;
+  - add back the test rows for a link opened without the app, and on an older version.
+
+  The tapped link was checked on candidate 2 of 1.2.3 on both phones, with a hand-made link.
+
 - ⬜ **Hide My Email revocation is invisible to the backend.** If somebody turns their relay address
   off, mail to them stops and password reset fails silently. Apple's server-to-server notification
   endpoint is what would tell us, and it is deliberately not built — worth it only once there are
@@ -897,37 +808,38 @@ trace.
 
 ### ⬜ Sentry, for 1.2.3
 
-**Moved out of 1.2.2 on 2026-11-26** so the full-screen ads ship sooner: Sentry brings a native
-module, new dev clients and new store privacy declarations, which is a release of its own.
+**Built and tested with local release builds on 2026-12-17.** Chosen over
+Crashlytics because it maps JavaScript errors to our source lines through Expo's tooling, and because it
+has an EU data region.
 
-Chosen over Crashlytics because it maps JS errors to source lines through Expo's tooling, and
-because it has an EU data region.
+How it works:
 
-- **Setup:**
-  - `@sentry/react-native` with its Expo config plugin.
-  - Source maps uploaded from the EAS build.
-  - The DSN in `app.json` `extra`, like the RevenueCat keys.
-  - A native module, so it needs `npm run pods` and new dev clients on both platforms (see the
-    native-module note in `CLAUDE.md`).
-- **Conservative configuration, because that is the line this project holds:**
-  - EU region (`de.sentry.io`).
-  - `sendDefaultPii: false`, no session replay, no performance tracing to start with.
-  - No user id attached, and `beforeSend` scrubbing anything that looks like an email.
-  - Errors from release builds only; dev builds keep the console.
-- **`logger.error` becomes a Sentry event and `logger.warn` a breadcrumb** in release builds, so the
-  warnings already written throughout the app start meaning something. `AppErrorBoundary` reports
-  what it catches.
-- **Declarations, in the same release, before submitting:**
-  - App Store Connect App Privacy: **Crash Data** and **Other Diagnostic Data**, used for App
-    Functionality, not linked to the user, not used for tracking. "Used for Tracking: No" stands.
-  - Play Data Safety: **App info and performance → Crash logs and Diagnostics**, collected, not
-    shared, for app functionality. Sentry is a processor here, not a third party the data is shared
-    with, but check the form's wording at the time.
-  - Privacy policy: a "Crash reports" entry naming Sentry, the EU region, what a report contains
-    (device model, OS and app version, the error and its stack, recent in-app steps), and that it
-    holds no account, email or board content.
-- **Done when** a deliberate test error in a release build shows in Sentry with a readable source
-  line, and the declarations above are live.
+- `services/crashReporting.ts` starts it, in release builds only: errors and crashes, no sessions,
+  tracing, replay or screenshots. `logger.error` sends a report, once per problem per launch, and
+  `logger.warn` becomes a step in the next one.
+- `packages/core/src/monitoring/errorReport.ts` decides what a report may contain, as an allow-list with
+  tests. The privacy policy's "Crash Reports" section describes it, so change them together.
+- A native crash does not pass through that file. It holds no text of ours, only the stack and the steps
+  already cleaned.
+
+The project is `poker-timer` in the organization `tdb-labs-0z` (EU), with its DSN in `app.json`. **Keep
+two settings on there**, because the privacy policy depends on them: "Prevent Storing of IP Addresses", and
+the rule that removes `$user.geo.**`. Without that rule a native crash on the iPhone arrives with the city in
+it: the first setting does not cover that, and Sentry's iOS library loses the placeholder address we set.
+
+EAS holds `SENTRY_AUTH_TOKEN` for `production` and `preview` (Sentry token `poker-eas`, which can only upload
+build files and releases). Without it a build works, but reports show unreadable code. The build also goes on
+when the upload fails, so look for that in its log.
+
+Tested: a logged error, a rejected promise, a broken screen and a native crash, on an Android emulator and
+an iPhone simulator. All arrived, JavaScript errors with our own file and line, and a fake email address,
+invite code and player name were removed or never sent.
+
+**Still to do:**
+
+- ⬜ Repeat the test error on the TestFlight and Play builds, because EAS uploads the files there.
+- ⬜ Change the store privacy forms before submitting (see
+  [STORE_LISTING.md](./STORE_LISTING.md#3-app-privacy-asc-and-data-safety-play)).
 
 ### Later, and only if a question needs it
 
@@ -1030,13 +942,6 @@ blocks a review; all of it is what a person sees before deciding to install.
   suite passes while `tsc` fails, which is a confusing way to find out. Setting an explicit modern
   target would remove the trap, but it changes output for web and mobile alike, so it wants its own
   PR and its own verification rather than riding along with feature work.
-- ⬜ **Leaderboard dates use `toLocaleDateString()`**, and Hermes' Intl support on Android is
-  uneven — the format may differ from iOS or from what the locale implies. It won't crash. If it
-  reads badly on a device, a fixed format is the fallback.
-- ⬜ **Sitting out is dead code.** `GameContext` exposes `toggleSittingOut` and `@poker/core`
-  implements and tests `sitOut`, but no component calls it — there is no control anywhere in the
-  dealer UI. Either wire it up or delete the path; until then a player who leaves is unseated and a
-  new game started.
 
 ## Parked: Live Activity / foreground service controls
 

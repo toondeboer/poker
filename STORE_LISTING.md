@@ -9,40 +9,45 @@ and the ones that sit exactly on a limit say so.
 > The on-device name stays short — `app.json` `name: "Poker Timer"`. The name and subtitle below are
 > the **store-listing** ones, which are separate fields.
 
-## Submitting 1.2.2 — everything to paste
+## Submitting 1.2.3 — everything to paste
 
-**Live in both stores since 2026-12-15.** Kept as the example for the next version.
+**Candidate 3:** iOS **1.2.3 (44)** and Android **1.2.3 (31)**, built from `8c593ef` on 2026-12-19.
+Candidates 1 and 2 (iOS 41 and 43, Android 29 and 30) are superseded; do not pick them. iOS 42 does not
+exist: that build failed at signing before Associated Domains was enabled on the App ID.
 
-**Candidate 5:** iOS **1.2.2 (40)** and Android **1.2.2 (28)**, built from `0d453e9`. Candidates 1 to
-4 (iOS 36–39, Android 24–27) are superseded; do not pick them.
+**Only the fields below change**, plus App Privacy and Data Safety, which Toon updated for the crash
+reports on 2026-12-19 (see [App Privacy and Data Safety](#3-app-privacy-asc-and-data-safety-play)). Name,
+subtitle, keywords, promotional text, descriptions, screenshots and age rating stay as they are. The
+descriptions say a board is shared by "send a code, they paste it in", which is exactly what 1.2.3
+does: it can open invite links, but does not send them yet (see ROADMAP.md).
 
-**Only the fields below change.** Name, subtitle, keywords, promotional text, descriptions,
-screenshots, age rating, App Privacy and Data Safety all stay as they are. The full-screen ads come
-from the same ad SDK as the banner and are non-personalized too, so the ad and privacy answers
-already cover them. The Pro price went to €6.99 around the same time, as a
-separate step in the consoles.
+### iOS — App Store Connect, on a new 1.2.3 version page
 
-### iOS — App Store Connect, on a new 1.2.2 version page
-
-1. **Create the version:** the **+** next to _iOS App_, version number `1.2.2`.
-2. **Build:** select **1.2.2 (40)**.
+1. **Create the version:** the **+** next to _iOS App_, version number `1.2.3`.
+2. **Build:** select **1.2.3 (44)**.
 3. **In-App Purchases and Subscriptions:** nothing to add. No product is new in this version.
 4. **What's New in This Version:** paste this. No emoji, on purpose (see
    [Field rules](#field-rules-what-each-store-actually-accepts)).
 
 ```
-• Recording a game (Pro) asks less. "Record this game?" now comes up once per game instead of at every reset, and when you save the result the blinds go back to level 1.
+• Forgot your password? Signing in with email now has a way back: you get a code by email and choose a new password.
 
-• The timer no longer jumps at the last blind level. It stays where it is and tells you the blinds stay here.
+• Settings now tells you when notifications are off, with a button to turn them back on, so a round never ends in silence.
 
-• A clearer message when a round ended while the timer was not on your screen.
+• Fixed: the round-end notification could go missing after you looked at the app or opened Control Center during a round.
 
-• A change to the free version: a full-screen ad now plays at every other round change. The clock keeps the right time behind it. Pro and Club have no ads.
+• Reset now clears the timer from the Lock Screen.
+
+• In the blind editor, "Keep editing" keeps it open, and swiping back asks before your changes are lost.
+
+• Leaderboard dates read the same on every phone, like "3 Sep 2026".
+
+• Crash reports help us fix problems faster. They never contain your account, email address, player names or boards.
 
 Thanks for playing — feedback always welcome.
 ```
 
-`564` chars, against a 4,000 limit.
+`756` chars, against a 4,000 limit.
 
 5. **App Review Information → Notes:** keep the paragraph about money that is already there, and
    replace the "New in this version" part below it with this:
@@ -50,10 +55,9 @@ Thanks for playing — feedback always welcome.
 ```
 New in this version:
 
-- Full-screen ads (Google AdMob interstitials) for free users, at every second round change. A round change is when the user answers the "Time's Up" alert, or resets the clock after skipping a round. An ad never opens at app launch, and each one has its own close button. Pro and Club users, including Pro trial users, never see one. To see it: set the round time to 30 seconds, then let two rounds run out and answer the alert each time.
-- Before the first full-screen ad after each launch, the Pro paywall opens with the heading "An ad plays next". "Continue to ad" closes it without buying anything. It uses the existing in-app purchases; no product is new.
-- Ads stay non-personalized for everyone; there is no tracking and no App Tracking Transparency prompt. "Seen an inappropriate ad? Report it" is still in Settings under the Pro card (Guideline 2.5.18).
-- "Record this game?" (a Pro feature) is asked once per game instead of at every reset.
+- Password reset for email sign-in: "Forgot password?" on the email sign-in screen sends a code by email, the user chooses a new password and is signed in. Accounts made with Apple or Google have no password and are not offered this.
+- Crash and error reports, sent to Sentry on servers in the EU. A report holds no account, email address, player name or board, and nothing is used for tracking. App Privacy declares Crash Data and Other Diagnostic Data, for App Functionality, not linked to the user.
+- When notifications are off, Settings shows a card whose button opens the Settings app.
 ```
 
 6. **Add for Review**, then **Submit for Review**.
@@ -61,18 +65,19 @@ New in this version:
 ### Android — Play Console
 
 1. **Publishing overview:** check that **managed publishing is on**.
-2. **Test and release → Testing → Internal testing**, on release **1.2.2 (28)**: **Promote release
+2. **Test and release → Testing → Internal testing**, on release **1.2.3 (31)**: **Promote release
    → Production**.
 3. **Release notes:** paste this.
 
 ```
-🏆 "Record this game?" (Pro) now comes up once per game, and the blinds go back to level 1 when you save.
-📌 The timer no longer jumps at the last blind level.
-💬 A clearer message when a round ended while the timer wasn't on your screen.
-📺 Free version: a full-screen ad now plays at every other round change. The clock keeps the right time behind it. Pro and Club have no ads.
+🔑 Forgot your password? Reset it with a code sent by email.
+🔔 The round-end alert no longer covers an ad's close button.
+🧹 Reset now clears the timer notification.
+📅 Leaderboard dates read the same on every phone.
+🛠 Crash reports help us fix problems. They never hold your account or names.
 ```
 
-`379` chars, against a 500 limit. The console counts UTF-16 code units; emoji outside the
+`295` chars, against a 500 limit. The console counts UTF-16 code units; emoji outside the
 basic plane count twice, and this number already does.
 
 4. **Rollout:** 100%, or start lower and raise it.
@@ -85,9 +90,9 @@ basic plane count twice, and this number already does.
 
 **This release**
 
-- [Submitting 1.2.2 — everything to paste](#submitting-122--everything-to-paste)
+- [Submitting 1.2.3 — everything to paste](#submitting-123--everything-to-paste)
 
-**What is live, field by field** — unchanged in 1.2.2
+**What is live, field by field** — unchanged in 1.2.3
 
 - [At a glance — the short fields](#at-a-glance--the-short-fields)
 - [App Store Connect](#app-store-connect--every-field)
@@ -164,7 +169,7 @@ and describe features the app actually has.
 
 ### Promotional text (≤170 chars, editable anytime without review)
 
-**Live since 1.2.0, unchanged in 1.2.2.** Can be edited at any time without a new version.
+**Live since 1.2.0, unchanged in 1.2.3.** Can be edited at any time without a new version.
 
 ```
 The blinds clock for home poker night — and now it deals, too. Big readable timer, custom levels, payouts worked out, and a leaderboard for your group.
@@ -174,7 +179,7 @@ The blinds clock for home poker night — and now it deals, too. Big readable ti
 
 ### Description (≤4000 chars)
 
-**Live since 1.2.0, unchanged in 1.2.2.** `2864` chars, against a 4,000 limit:
+**Live since 1.2.0, unchanged in 1.2.3.** `2864` chars, against a 4,000 limit:
 
 ```
 The simple poker timer & tournament clock for home poker night. A big, easy-to-read blinds timer and a loud buzzer mean nobody has to squint at their phone mid-hand to know when it's time to raise. And when nobody brought a deck, it deals.
@@ -520,10 +525,10 @@ because a name would work on one platform and silently return nothing on the oth
 
 ## Submission checklist — every console step
 
-**The answers given for 1.2.0, and still the answers for 1.2.2.** Nothing in sections 1–3 needs
-re-entering for 1.2.2; they are recorded so each release can be checked against them rather than
+**The answers given for 1.2.0, and still the answers for 1.2.3**, except section 3, which gained the
+crash reports in 1.2.3 (done 2026-12-19). Nothing else in sections 1–3 needs re-entering; they are recorded so each release can be checked against them rather than
 re-derived. For what to do _this_ release, see
-[Submitting 1.2.2](#submitting-122--everything-to-paste) at the top.
+[Submitting 1.2.3](#submitting-123--everything-to-paste) at the top.
 
 Derived on 2026-09-08 from the code, not copied from a PR description. Where an answer turns on
 something in the repo, the file is named so it can be re-checked.
@@ -596,18 +601,32 @@ against these rather than re-derived under time pressure.
 Device ID note below. Everything else in the table stands.
 
 **The app no longer qualifies as "Data Not Collected".** Re-derived from the code: `apps/mobile`
-declares exactly two third-party SDKs that collect anything — `react-native-google-mobile-ads` and
-`react-native-purchases`. **There is no crash reporter and no analytics SDK in the mobile app**, so
-nothing to declare under Diagnostics.
+declares exactly three third-party SDKs that collect anything — `react-native-google-mobile-ads`,
+`react-native-purchases` and, from 1.2.3, `@sentry/react-native`. There is no analytics SDK.
 
-| Data                            | Collected           | Linked to the user | Purpose                 | Where it comes from                                      |
-| ------------------------------- | ------------------- | ------------------ | ----------------------- | -------------------------------------------------------- |
-| **Email address**               | Yes, if you sign up | Yes                | App Functionality       | Cognito username _and_ attribute — see `auth/cognito.ts` |
-| **User ID** (Cognito `sub`)     | Yes, if you sign up | Yes                | App Functionality       | `ACCOUNT#<accountId>` in DynamoDB                        |
-| **Other User Content**          | Yes, if you share   | Yes                | App Functionality       | Board names, player names, report free-text              |
-| **Purchase history**            | Yes                 | Yes                | App Functionality       | RevenueCat entitlement state                             |
-| **Device ID / advertising ID**  | Yes, free tier only | No                 | Third-Party Advertising | AdMob                                                    |
-| **Device ID** (Expo push token) | Yes, if you sign in | **Yes**            | App Functionality       | `ACCOUNT#<id>`/`PUSH#<token>` — `pushStore.ts`           |
+✅ **Both forms changed for the crash reports** by Toon on 2026-12-19, ahead of submitting 1.2.3:
+
+- **App Store Connect → App Privacy:** add _Diagnostics → Crash Data_ and _Diagnostics → Other Diagnostic
+  Data_. Both: App Functionality, not linked to the user, not used for tracking.
+- **Play Console → Data safety:** under _App info and performance_, tick _Crash logs_ and _Diagnostics_.
+  Both: collected, not shared, not optional, for App functionality. Not "shared", because Sentry
+  processes them on our behalf, which Google's form calls a service provider. The code for
+  this app on the phone falls under _Device or other IDs_, which is already declared for App functionality.
+
+The privacy policy's "Crash Reports" section goes live with the release, because the website deploys when
+the release branch merges. What a report may contain is decided in
+`packages/core/src/monitoring/errorReport.ts`.
+
+| Data                                   | Collected           | Linked to the user | Purpose                 | Where it comes from                                      |
+| -------------------------------------- | ------------------- | ------------------ | ----------------------- | -------------------------------------------------------- |
+| **Email address**                      | Yes, if you sign up | Yes                | App Functionality       | Cognito username _and_ attribute — see `auth/cognito.ts` |
+| **User ID** (Cognito `sub`)            | Yes, if you sign up | Yes                | App Functionality       | `ACCOUNT#<accountId>` in DynamoDB                        |
+| **Other User Content**                 | Yes, if you share   | Yes                | App Functionality       | Board names, player names, report free-text              |
+| **Purchase history**                   | Yes                 | Yes                | App Functionality       | RevenueCat entitlement state                             |
+| **Device ID / advertising ID**         | Yes, free tier only | No                 | Third-Party Advertising | AdMob                                                    |
+| **Device ID** (Expo push token)        | Yes, if you sign in | **Yes**            | App Functionality       | `ACCOUNT#<id>`/`PUSH#<token>` — `pushStore.ts`           |
+| **Crash data** (from 1.2.3)            | Yes                 | No                 | App Functionality       | Sentry, EU — `crashReporting.ts`                         |
+| **Other diagnostic data** (from 1.2.3) | Yes                 | No                 | App Functionality       | Sentry, EU — handled errors and the steps before them    |
 
 **Device ID is declared twice, on purpose, and both consoles allow it.** AdMob's advertising id is
 **not** linked to the user and exists for advertising; the **Expo push token** is stored against the
@@ -646,8 +665,8 @@ form.
 
 The notes field has two parts: the **money paragraph** from
 [Paste-ready review note](#paste-ready-review-note) below, which stays the same every release, and
-a **"New in this version"** part, which changes. The 1.2.2 version of the second part is in
-[Submitting 1.2.2](#submitting-122--everything-to-paste).
+a **"New in this version"** part, which changes. The 1.2.3 version of the second part is in
+[Submitting 1.2.3](#submitting-123--everything-to-paste).
 
 ## Age rating, and the review note
 

@@ -32,7 +32,7 @@ packages/
 
 ## Prerequisites
 
-- **Node ≥ 20** and npm (this repo uses npm workspaces).
+- **Node ≥ 22.13** and npm (this repo uses npm workspaces).
 - For mobile: **Xcode** + **CocoaPods** (iOS), **Android Studio / SDK** (Android), and the
   Expo/EAS CLI (`npm i -g eas-cli`, or use `npx`).
 
@@ -127,13 +127,13 @@ After adding or upgrading a native dependency, or bumping the Expo SDK, regenera
 `android/` so they match the installed packages:
 
 ```bash
-npm run prebuild -w @poker/mobile            # add `-- --clean` to regenerate from scratch
+npm run prebuild -w @poker/mobile            # updates the existing folders, never recreates them
 npm run pods
 ```
 
-Then rebuild with `npm run ios` / `npm run android`. `--clean` wipes any hand-edited native code
-that isn't expressed as a config plugin, so review the diff afterwards and re-apply anything
-important.
+Then rebuild with `npm run ios` / `npm run android`, and review the diff before committing. **Don't run
+a bare `expo prebuild`:** since SDK 57 it deletes and regenerates both folders, hand-written native
+code included.
 
 ## Deploy
 

@@ -2,7 +2,25 @@
 import { logger } from "@/src/utils/logger";
 import { useEffect, useState } from "react";
 import { Platform, PermissionsAndroid, Alert, Linking } from "react-native";
+import * as Notifications from "expo-notifications";
 import { liveActivityService } from "@/src/services/LiveActivityService";
+
+/**
+ * iOS's answer, as `hasPermission` stores it.
+ *
+ * **`undetermined` is `null`, not `false`.** The app asks the first time a
+ * round needs a notification (`useTimerNotification`), so somebody who has
+ * not been asked yet has nothing to fix, and a card telling them notifications
+ * are off would be wrong.
+ */
+const fromIosStatus = (
+  status: Notifications.PermissionStatus,
+): boolean | null =>
+  status === Notifications.PermissionStatus.GRANTED
+    ? true
+    : status === Notifications.PermissionStatus.DENIED
+      ? false
+      : null;
 
 export function useNotificationPermission() {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
@@ -25,7 +43,15 @@ export function useNotificationPermission() {
         setHasPermission(hasNotificationPermission);
         return hasNotificationPermission;
       }
-      // iOS handles Live Activity permissions automatically
+      if (Platform.OS === "ios") {
+        // The Live Activity needs no permission, but the round-end
+        // notification does: without it a round ends in silence while the app
+        // is in the background.
+        const { status } = await Notifications.getPermissionsAsync();
+        const answer = fromIosStatus(status);
+        setHasPermission(answer);
+        return answer === true;
+      }
       setHasPermission(true);
       return true;
     } catch (error) {
@@ -88,7 +114,24 @@ export function useNotificationPermission() {
       }
     }
 
-    // For iOS or older Android versions
+    if (Platform.OS === "ios") {
+      try {
+        // **iOS asks once.** After a refusal it never shows the dialog again,
+        // and this returns `denied` at once; Settings is then the only way
+        // back, so that is "blocked" here.
+        const { status } = await Notifications.requestPermissionsAsync();
+        setHasPermission(fromIosStatus(status));
+        if (status === Notifications.PermissionStatus.GRANTED) return "granted";
+        return status === Notifications.PermissionStatus.DENIED
+          ? "blocked"
+          : "denied";
+      } catch (error) {
+        logger.error("Error requesting notification permission:", error);
+        return "denied";
+      }
+    }
+
+    // Android before 13 has no runtime notification permission.
     setHasPermission(true);
     return "granted";
   };

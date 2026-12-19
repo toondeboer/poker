@@ -3,7 +3,7 @@
     "name": "Poker Timer",
     "slug": "poker-kit",
     "scheme": "pokerkit",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "icon": "./src/assets/images/icon.png",
     "android": {
       "blockedPermissions": [
@@ -17,7 +17,21 @@
         "foregroundImage": "./src/assets/images/icon-adaptive-foreground.png",
         "backgroundColor": "#0D3827"
       },
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "poker-timer.toondeboer.com",
+              "path": "/join"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "experiments": {
       "typedRoutes": true
@@ -43,10 +57,19 @@
           "delayAppMeasurementInit": true
         }
       ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "organization": "tdb-labs-0z",
+          "project": "poker-timer"
+        }
+      ],
       "react-native-edge-to-edge",
       "expo-web-browser"
     ],
     "extra": {
+      "sentryDsn": "https://bce98a732ae9392e8a657979b27424ad@o4512594851659776.ingest.de.sentry.io/4512617900671056",
       "router": {},
       "eas": {
         "projectId": "f6b66f36-1e0d-45fa-8287-05b4343f7163"
@@ -64,7 +87,8 @@
         "com.apple.security.application-groups": [
           "group.com.toondeboer.pokerkit"
         ]
-      }
+      },
+      "associatedDomains": ["applinks:poker-timer.toondeboer.com"]
     }
   }
 }

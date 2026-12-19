@@ -11,10 +11,12 @@ import {
 const TOKEN = "Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MEFC";
 
 describe("building a link to share", () => {
-  it("puts the token on the end of a join path", () => {
+  it("puts the token after the #, where no server sees it", () => {
     expect(inviteUrlFor(TOKEN, "https://pokerkit.app")).toBe(
-      `https://pokerkit.app/${INVITE_PATH}/${TOKEN}`,
+      `https://pokerkit.app/${INVITE_PATH}#${TOKEN}`,
     );
+    const address = inviteUrlFor(TOKEN, "https://pokerkit.app").split("#")[0];
+    expect(address).not.toContain(TOKEN);
   });
 
   it("does not double the slash on a base that has one", () => {
@@ -29,7 +31,7 @@ describe("building a link to share", () => {
     // the odd `"pokerkit:/"` and anybody spelling it naturally got a
     // single-slash link that nothing would open.
     expect(inviteUrlFor(TOKEN, "pokerkit://")).toBe(
-      `pokerkit://${INVITE_PATH}/${TOKEN}`,
+      `pokerkit://${INVITE_PATH}#${TOKEN}`,
     );
     expect(tokenFromUrl(inviteUrlFor(TOKEN, "pokerkit://"))).toBe(TOKEN);
   });
@@ -40,6 +42,22 @@ describe("reading a link somebody tapped", () => {
     expect(tokenFromUrl(inviteUrlFor(TOKEN, "https://pokerkit.app"))).toBe(
       TOKEN,
     );
+  });
+
+  it("reads the token after the #", () => {
+    expect(tokenFromUrl(`https://pokerkit.app/join#${TOKEN}`)).toBe(TOKEN);
+    expect(tokenFromUrl(`https://pokerkit.app/join/#${TOKEN}`)).toBe(TOKEN);
+    expect(tokenFromUrl(`pokerkit://join#${TOKEN}`)).toBe(TOKEN);
+    // A query before the #, and a full stop a person typed after the link.
+    expect(tokenFromUrl(`https://pokerkit.app/join?s=wa#${TOKEN}.`)).toBe(
+      TOKEN,
+    );
+  });
+
+  it("finds nothing in a /join with nothing after the #", () => {
+    expect(tokenFromUrl("https://pokerkit.app/join")).toBeNull();
+    expect(tokenFromUrl("https://pokerkit.app/join#")).toBeNull();
+    expect(tokenFromUrl("https://pokerkit.app/join#short")).toBeNull();
   });
 
   it("reads it out of the custom scheme", () => {
@@ -152,5 +170,25 @@ describe("reading a code somebody pasted", () => {
     expect(readInviteCode("short")).toBeNull();
     // Base64, not base64url — the server never mints one of these.
     expect(readInviteCode("plus+and/slash/aaaaaaaaaaaaaaa")).toBeNull();
+  });
+});
+
+describe("long hostile input", () => {
+  // CodeQL js/polynomial-redos: `/[…]+$/` slows down with the square of a
+  // long run of the characters it trims. A pasted message is not ours to bound.
+  it("reads or refuses it quickly", () => {
+    const started = Date.now();
+    expect(tokenFromUrl(`https://x/join#${"!".repeat(200_000)}a`)).toBeNull();
+    expect(readInviteCode(`${"!".repeat(200_000)}a`)).toBeNull();
+    expect(inviteUrlFor(TOKEN, `https://x${"/".repeat(200_000)}a`)).toContain(
+      TOKEN,
+    );
+    expect(Date.now() - started).toBeLessThan(1_000);
+  });
+
+  it("still trims what a chat app adds", () => {
+    expect(readInviteCode(`\u201c${TOKEN}\u201d!!`)).toBe(TOKEN);
+    expect(tokenFromUrl(`https://x/join/${TOKEN}).`)).toBe(TOKEN);
+    expect(inviteUrlFor(TOKEN, "https://x///")).toBe(`https://x/join#${TOKEN}`);
   });
 });

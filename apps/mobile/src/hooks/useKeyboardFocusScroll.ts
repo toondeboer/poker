@@ -1,6 +1,12 @@
 // src/hooks/useKeyboardFocusScroll.ts
 import { RefObject, useEffect, useRef, useState } from "react";
-import { Dimensions, Keyboard, Platform, TextInput, View } from "react-native";
+import {
+  Dimensions,
+  Keyboard,
+  Platform,
+  TextInput,
+  type ViewInstance,
+} from "react-native";
 
 /** Extra gap so the field clears the keyboard rather than touching it. */
 const BREATHING_ROOM = 24;
@@ -48,7 +54,7 @@ export function useKeyboardFocusScroll({
   /** Scroll the list/view down by `delta` points from where it is now. */
   scrollBy: (delta: number) => void;
   /** The screen's flex:1 root, for measuring the visible area. */
-  containerRef: RefObject<View | null>;
+  containerRef: RefObject<ViewInstance | null>;
   /** Safe-area bottom inset; Android's keyboard height excludes it. */
   bottomInset: number;
   /** Safe-area top inset; see the coordinate-frame note above. */

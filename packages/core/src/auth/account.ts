@@ -107,6 +107,17 @@ export interface AuthProvider {
   /** Send the code again, for the one that never arrived. */
   resendCode(email: string): Promise<void>;
   /**
+   * Email a code for setting a new password. Resolves the same way whether or
+   * not the address has an account, so the screen cannot say which it was.
+   */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Set a new password with the emailed code. Does not sign anybody in. */
+  confirmPasswordReset(
+    email: string,
+    code: string,
+    newPassword: string,
+  ): Promise<void>;
+  /**
    * Sign in through Apple or Google, given a code the hosted UI handed back.
    *
    * **One method on this interface rather than a path beside it.** Everything

@@ -7,6 +7,7 @@ import {
 } from "react-native-safe-area-context";
 import type { ErrorBoundaryProps } from "expo-router";
 import * as Notifications from "expo-notifications";
+import { SystemBars } from "react-native-edge-to-edge";
 import { clearForRecovery } from "@poker/core";
 import { asyncStorageAdapter } from "@/src/services/storageAdapter";
 import { liveActivityService } from "@/src/services/LiveActivityService";
@@ -38,10 +39,9 @@ import { Card, CardContent, CardHeader } from "@/src/components/ui/Card";
  * which is why it says what it will take before it takes it.
  */
 export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
-  // Only reaches a console in development — `logger` no-ops in release builds,
-  // and there is no crash reporter here. **The message on screen is the record
-  // in a shipped app**, which is why it is shown rather than hidden behind a
-  // "details" tap.
+  // Sends an error report in a release build. The message is still shown on
+  // screen rather than hidden behind a "details" tap: a report needs a network,
+  // and somebody who writes to us can quote it.
   logger.error("Unhandled error, showing the recovery screen:", error);
 
   return (
@@ -99,6 +99,8 @@ function RecoveryScreen({ error, retry }: ErrorBoundaryProps) {
 
   return (
     <View style={styles.container}>
+      {/* This screen replaces the layout, and the layout's own SystemBars. */}
+      <SystemBars style="light" />
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -115,8 +117,8 @@ function RecoveryScreen({ error, retry }: ErrorBoundaryProps) {
               The app hit a problem it couldn&apos;t carry on from. Nothing has
               been deleted.
             </Text>
-            {/* Shown, not hidden behind a "details" tap: this is the only place
-                the message exists, and it is what makes a bug report useful. */}
+            {/* Shown, not hidden behind a "details" tap: it is what makes a
+                message from somebody useful. */}
             <Text style={styles.detail} selectable>
               {error.message || "No further detail."}
             </Text>

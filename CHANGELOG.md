@@ -9,7 +9,56 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-18 — iOS & Android
+
+### Release
+
+- **Cut for 1.2.3.** The accumulated `[Unreleased]` entries are rolled into this heading; the date is
+  the cut date and is corrected to the ship date when the release goes live. Native versions bumped
+  to 1.2.3 in `Info.plist`, `build.gradle` and `app.json`.
+- Store listing: `STORE_LISTING.md` opens with "Submitting 1.2.3 — everything to paste": the build
+  numbers of the candidate to submit, What's New for both stores, and the App Review note covering
+  password reset and crash reports. App Privacy and Data Safety were updated for the crash reports on
+  2026-12-19.
+
+### Added
+
+- **Forgot your password?** Signing in with email now has a way back: the app emails a code, you choose
+  a new password, and you're signed in. Accounts made with Google or Apple have no password and keep
+  using that button.
+
+- **The app can open invite links**, ready for a later version that sends them: a tapped
+  `…/join#<code>` link opens "Join this board", and without the app the website's new `/join` page shows
+  the code to paste and the way to the stores. The code is after the `#`, so it never reaches the
+  website's server, and that page loads no analytics or ads. **Sharing a board still sends the code
+  alone**: the only domain for the link has the developer's name in it, so links wait for a neutral one.
+  The website half (the page, and the files Apple and Google read) is live on `main`.
+
+- iOS: **Settings says when notifications are off**, with a button to turn them back on, as it already
+  did on Android. Without them a round ends without a sound while the app is in the background.
+
+- **Crash and error reports.** When the app crashes or something goes wrong in it, it reports that to
+  Sentry, on servers in the EU. A report holds the error, the screens before it and the type of device. It
+  never holds an account, email address, player name or board. There is no usage tracking.
+
 ### Changed
+
+- Updated to **Expo SDK 58**, React Native 0.88 and React 19.3, which are made for the iOS 27 SDK that
+  Apple requires from April 2027. It also includes Expo's fix for the extra memory use that SDK 56
+  brought.
+
+- Ads and purchases: AdMob 17 and RevenueCat 11, which uses Google Play Billing 9 on Android.
+
+- Android: banners now use Google's standard sizes, 320×50 on phones and 728×90 on tablets. AdMob 17 only
+  offers a much taller flexible banner there, which covered part of the timer.
+
+- Tooling: Node 22.13 or later, because Expo SDK 58 needs it.
+
+- Deal a hand: **the unused "sitting out" code is gone.** Nothing in the app could set it. Games saved by
+  1.2.2 still load.
+
+- iOS: the app now uses Apple's scene life cycle, without which an app built with the iOS 27 SDK does
+  not open.
 
 - Website: **served from AWS instead of Vercel since 2026-12-17**, at the same address, because Vercel's
   free plan is for non-commercial use only. It is now a static export in a private S3 bucket behind
@@ -22,12 +71,40 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 - Tooling: CI builds the website on every pull request, and a newer push no longer cancels a run on
   `main` or a release branch.
 
+### Fixed
+
+- Android: **a round that ends during a full-screen ad no longer covers the ad's close button.** The
+  "Timer Finished!" notification now arrives quietly in the notification list while an ad is open,
+  still with its sound and vibration, instead of as a banner across the top of the screen.
+
+- Leaderboard: **dates read "3 Sep 2026" on every phone.** They followed the phone's region, so the
+  same day could read 3/9 on one phone and 9/3 on another.
+
+- The clock and battery icons at the top stay white on every screen. They could turn black on a dark
+  background, for example after opening the app through a shared link on Android.
+
+- iOS: **"Keep editing" keeps the blind editor open.** Leaving with unapplied changes could close it
+  behind the question. Swiping back now asks the question too, where it used to do nothing.
+
+- iOS: **the round-end notification no longer goes missing after you look at the app.** Returning to the
+  app during a round, or just opening Control Center, cancelled it, so the round ended without a sound
+  unless the app was open. Dismissing the round-end alert now also stops the notification from repeating.
+
+- **Reset now clears the timer from the Lock Screen** (iOS) and the notification list (Android). A paused
+  card used to come straight back and stay there until it was swiped away. It returns when the next
+  round starts.
+
 ### Security
 
 - Dependencies: updates within the current version ranges that close 11 of 22 Dependabot alerts,
   including the critical one (`cross-spawn`, `ws`, `semver`, `terser`, `node-forge`, `vitest`). All are
   build and test tools, except `semver`, which the app only uses to compare its own version numbers. The
   11 that stay open are listed in `ROADMAP.md`.
+- Crash reports: cleaning a report before it leaves the phone could take seconds on a very long error
+  message, because three of the patterns that remove links, email addresses and ids retried from every
+  character. They now take one pass. Inviting by code had the same problem in three smaller places
+  (trailing punctuation and slashes). Found by CodeQL. Its last alert goes too: a test transport used
+  only in development now numbers its sessions instead of drawing a random id.
 
 ## [1.2.2] - 2026-12-15 — iOS & Android
 
@@ -2059,7 +2136,8 @@ _Before Android's launch. Reconstructed from build history — approximate._
 - Initial App Store release: a poker tournament timer with configurable blind levels, a
   per-round countdown, background timing, iOS Live Activities, and an Android foreground service.
 
-[Unreleased]: https://github.com/toondeboer/poker/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/toondeboer/poker/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/toondeboer/poker/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/toondeboer/poker/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/toondeboer/poker/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/toondeboer/poker/compare/v1.1.4...v1.2.0

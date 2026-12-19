@@ -115,6 +115,37 @@ export const resendCodeCall = (
     Username: email,
   });
 
+/**
+ * Ask for a password reset code, sent to the account's verified address.
+ *
+ * **Succeeds whether or not the address has an account.** The app client sets
+ * `preventUserExistenceErrors`, so an unknown address gets the same answer as a
+ * known one and nobody can use this form to find out who has an account. The
+ * screen has to word its success that way too.
+ */
+export const forgotPasswordCall = (
+  config: CognitoConfig,
+  email: string,
+): CognitoCall =>
+  call(config, "ForgotPassword", {
+    ClientId: config.clientId,
+    Username: email,
+  });
+
+/** Hand back the code from the reset email, with the new password. */
+export const confirmForgotPasswordCall = (
+  config: CognitoConfig,
+  email: string,
+  code: string,
+  newPassword: string,
+): CognitoCall =>
+  call(config, "ConfirmForgotPassword", {
+    ClientId: config.clientId,
+    Username: email,
+    ConfirmationCode: code,
+    Password: newPassword,
+  });
+
 export const signInCall = (
   config: CognitoConfig,
   email: string,
@@ -193,7 +224,8 @@ export type CognitoError =
   | "not-confirmed"
   | "password-weak"
   | "too-many-attempts"
-  | "session-expired";
+  | "session-expired"
+  | "code-not-sent";
 
 const ERRORS: Record<string, CognitoError> = {
   UsernameExistsException: "email-taken",
@@ -206,6 +238,15 @@ const ERRORS: Record<string, CognitoError> = {
   TooManyRequestsException: "too-many-attempts",
   LimitExceededException: "too-many-attempts",
   TooManyFailedAttemptsException: "too-many-attempts",
+  /**
+   * What a password reset answers for an account with no verified address to
+   * send to: one confirmed by an administrator rather than by its own code.
+   * Every other call here validates its input before sending it, so on those
+   * this name would be a defect of ours, and it is rare enough there that a
+   * message about codes is the better trade than no message at all.
+   */
+  InvalidParameterException: "code-not-sent",
+  CodeDeliveryFailureException: "code-not-sent",
 };
 
 /**

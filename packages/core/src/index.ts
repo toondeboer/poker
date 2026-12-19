@@ -46,7 +46,7 @@ export type { BlindScheduleChange } from "./blinds/scheduleDiff";
 export { formatBlindLevel, formatBlindRange } from "./blinds/formatBlinds";
 
 // Time
-export { formatTime } from "./time/format";
+export { formatDay, formatTime } from "./time/format";
 export {
   MIN_ROUND_DURATION_SECONDS,
   MAX_ROUND_DURATION_SECONDS,
@@ -116,6 +116,8 @@ export {
   hydrateTimerState,
 } from "./timer/timerMachine";
 export type { TimerMachineState } from "./timer/timerMachine";
+export { alertsToCancelOnReturn } from "./timer/roundEndAlerts";
+export type { ScheduledRoundEndAlert } from "./timer/roundEndAlerts";
 
 // Accounts
 export {
@@ -139,6 +141,8 @@ export {
   signUpCall,
   confirmSignUpCall,
   resendCodeCall,
+  forgotPasswordCall,
+  confirmForgotPasswordCall,
   signInCall,
   refreshCall,
   signOutCall,
@@ -296,8 +300,6 @@ export {
   nextStreet,
   muck,
   unmuck,
-  sitOut,
-  sitIn,
   canDeal,
 } from "./poker/dealerSession";
 export type { DealerSession, DealerSeat } from "./poker/dealerSession";
@@ -492,3 +494,13 @@ export {
   MAX_REPORT_DETAIL,
 } from "./moderation/textFilter";
 export type { NameRejection, ReportReason } from "./moderation/textFilter";
+
+// Monitoring — what an error report may contain. The reporter itself is
+// platform code and lives in the app.
+export {
+  LOG_CRUMB,
+  SCREEN_CRUMB,
+  describeLog,
+  scrubCrumb,
+  scrubReport,
+} from "./monitoring/errorReport";

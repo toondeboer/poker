@@ -2,7 +2,12 @@
 import { logger } from "@/src/utils/logger";
 import * as Notifications from "expo-notifications";
 import { SchedulableTriggerInputTypes } from "expo-notifications";
-import { BlindLevel, DEFAULT_SOUND_PACK_ID, SoundPackId } from "@poker/core";
+import {
+  alertsToCancelOnReturn,
+  BlindLevel,
+  DEFAULT_SOUND_PACK_ID,
+  SoundPackId,
+} from "@poker/core";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { useAppState } from "@/src/contexts/AppStateContext";
@@ -164,7 +169,7 @@ export function useTimerNotification() {
       logger.warn("No notification permission, attempting to request...");
       await registerForPushNotificationsAsync();
       if (!hasPermission) {
-        logger.error("Cannot schedule notification without permission");
+        logger.warn("Cannot schedule notification without permission");
         return;
       }
     }
@@ -198,6 +203,38 @@ export function useTimerNotification() {
     }
   };
 
+  /**
+   * Tidy up when the player opens the app: take down what has been shown, and
+   * stop a finished round from repeating its alert.
+   *
+   * **Never `clearAllNotifications` here.** That also cancelled the alert of a
+   * round that was still running, and nothing schedules it again, so one look at
+   * the app — or at Control Center, which also leaves and returns — meant that
+   * the round ended in silence.
+   */
+  const tidyNotificationsOnReturn = async () => {
+    try {
+      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+      const overdue = alertsToCancelOnReturn(
+        scheduled.map(({ identifier, content }) => ({
+          id: identifier,
+          sequenceNumber:
+            content.data?.type === "timer_complete"
+              ? Number(content.data.sequenceNumber)
+              : undefined,
+        })),
+      );
+      // One by one, not all at once: a round started while this was running has
+      // scheduled its own alerts by now.
+      await Promise.all(
+        overdue.map((id) => Notifications.cancelScheduledNotificationAsync(id)),
+      );
+      await Notifications.dismissAllNotificationsAsync();
+    } catch (error) {
+      logger.error("Failed to tidy notifications:", error);
+    }
+  };
+
   // Effects are declared after the functions they call so the React Compiler
   // lint rules don't flag access to a variable before its declaration.
 
@@ -214,9 +251,6 @@ export function useTimerNotification() {
       handleNotificationResponse,
     );
 
-    // Clear notifications when app initially loads
-    clearAllNotifications();
-
     return () => {
       subscription.remove();
     };
@@ -224,9 +258,9 @@ export function useTimerNotification() {
 
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
+    // Also runs on launch, because the app starts out active.
     if (isActive) {
-      // Clear all notifications when app comes to foreground
-      clearAllNotifications();
+      tidyNotificationsOnReturn();
     }
   }, [isActive]);
 

@@ -212,23 +212,24 @@ thing that needs one.
 
 ## Open, and worth settling before code
 
-**Joining is by a pasted code** — decided, and built on both sides. The host shares a 32-character
-token, whoever receives it pastes it into _Groups → Join a board_, and redeeming it writes the
-membership. The token is its own partition (`INVITE#<token>`) because whoever is redeeming it does
-not know the group id yet; any other keying is a scan.
+**Joining is by a pasted code, and the app can also open a link** — decided, and built on both
+sides. The host shares the 32-character token, and whoever receives it pastes it into _Groups → Join
+a board_. Since 1.2.3 the app also opens `https://<site>/join#<token>` (universal links, App Links),
+and the website's `/join` page catches the tap without the app, but **the app does not send links
+yet**: the only domain is `poker-timer.toondeboer.com`, and Toon does not want his name on every
+shared invite. Redeeming the token writes the membership. The token is its own partition
+(`INVITE#<token>`) because whoever is redeeming it does not know the group id yet; any other keying
+is a scan.
 
 - **A long random token, not the six-character join code.** That code is built to be read across a
   table and deliberately drops `O`/`0`, `I`/`1` and `S`/`5` — it is short because it is spoken, and
   short means guessable. **These invites never expire**, so one lucky guess is permanent access to a
   board's whole history. A code that is pasted rather than spoken can carry real entropy, and does.
-- **Why a code rather than a link.** A `pokerkit://` link only opens for somebody who _already has
-  the app_ — sent to anybody else it does nothing at all, which is most of the point of an invite
-  gone. An `https://` one needs a domain worth publicising, universal links configured on both
-  platforms, and a page on the website to catch the tap. A code needs none of that and gives up
-  nothing: it is the same token either way.
-- **The deep link still works and is still there** (`pokerkit://join/<token>`, and `readInviteCode`
-  accepts a pasted URL as readily as a bare code), so nothing has to change if universal links are
-  ever set up. That is a horizon item for when traffic justifies a public domain.
+- **Why the token is after the `#`.** A browser never sends that part to the server, so the token is
+  not in CloudFront's logs or a chat app's link preview, and the `/join` page loads no third-party
+  script that could read it.
+- **The deep link still works** (`pokerkit://join/<token>`, which the `/join` page's "open in the
+  app" button uses), and `readInviteCode` accepts a pasted link as readily as a bare code.
 
 **An invite does not expire, and is not single-use** — decided. A link pinned in a group chat is how
 a Thursday game actually works, and a link that dies mid-season is a link somebody has to reissue
@@ -248,11 +249,6 @@ board is invisible to them entirely, which may be right or may be the missing ha
 
 ## Known gaps
 
-- **An invite link only opens for somebody who already has the app.** It is built on the app's own
-  `pokerkit://` scheme, so a link sent to anybody else does nothing at all — which is most of the
-  point of an invite. The fix is an `https://` base with universal links configured either side
-  (`apple-app-site-association`, `assetlinks.json`) and a page on the website to serve them; the URL
-  shape is already the one that supports it, and `INVITE_BASE` is the one line that changes.
 - **Local history is backfilled once, on the board's first announce.** A board the server has never
   answered about gets its whole roster and season queued alongside the `createGroup` — otherwise it
   arrives _empty_, because the outbox only carries writes made from now on and the pull only merges

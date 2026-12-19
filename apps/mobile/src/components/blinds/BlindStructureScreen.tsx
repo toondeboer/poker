@@ -7,6 +7,7 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlindLevel } from "@poker/core";
@@ -177,7 +178,7 @@ export function BlindStructureScreen({
   // why Android stopped handling that itself.
   const listRef = useRef<FlatList<BlindLevel>>(null);
   const scrollOffsetRef = useRef(0);
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
   const { keyboardInset } = useKeyboardFocusScroll({
     scrollBy: (delta) =>
       listRef.current?.scrollToOffset({

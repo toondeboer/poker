@@ -38,6 +38,8 @@ interface ForegroundServiceModule {
   isServiceSupported(): Promise<boolean>;
   hasNotificationPermission(): Promise<boolean>;
   isServiceRunning(): Promise<boolean>;
+  /** A full-screen ad opened or closed: round-end alerts stay quiet meanwhile. */
+  setAdShowing(showing: boolean): void;
 }
 
 // Platform-specific exports

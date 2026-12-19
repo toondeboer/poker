@@ -8,7 +8,7 @@ full-featured web timer, an iOS/Android app, and the shared logic both build on.
 | Workspace       | Name            | Stack                                              | Purpose                                                                                                 |
 | --------------- | --------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `apps/web`      | `@poker/web`    | Next.js 16 (App Router), React 19, Tailwind CSS 4  | Marketing landing page (`/`) + the full-screen web timer (`/timer`) + privacy policy                    |
-| `apps/mobile`   | `@poker/mobile` | Expo SDK 56 (bare), React Native 0.85, expo-router | The iOS/Android app (App Store / Play Store)                                                            |
+| `apps/mobile`   | `@poker/mobile` | Expo SDK 58 (bare), React Native 0.88, expo-router | The iOS/Android app (App Store / Play Store)                                                            |
 | `packages/core` | `@poker/core`   | Plain TypeScript                                   | Framework-agnostic poker logic shared by the apps **and by the backend**                                |
 | `apps/infra`    | `@poker/infra`  | AWS CDK                                            | The backend for accounts, groups and shared boards. Deployed, and everything in it is called by the app |
 

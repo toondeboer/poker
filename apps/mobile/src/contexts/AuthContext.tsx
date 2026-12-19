@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import {
+  isValidEmail,
   validateCredentials,
   type Account,
   type CredentialError,
@@ -98,7 +99,8 @@ export type AuthError =
   | "not-confirmed"
   | "password-weak"
   | "too-many-attempts"
-  | "session-expired";
+  | "session-expired"
+  | "code-not-sent";
 
 /**
  * Turn whatever was thrown into something a form can show.
@@ -155,6 +157,17 @@ type AuthContextValue = {
   confirmSignUp: (email: string, code: string) => Promise<AuthError | null>;
   /** Send the code again. */
   resendCode: (email: string) => Promise<AuthError | null>;
+  /**
+   * Email a code for a new password. `null` does not mean the address has an
+   * account: Cognito answers the same either way, on purpose.
+   */
+  requestPasswordReset: (email: string) => Promise<AuthError | null>;
+  /** Set the new password with the code. Does not sign in: call `signIn` next. */
+  confirmPasswordReset: (
+    email: string,
+    code: string,
+    newPassword: string,
+  ) => Promise<AuthError | null>;
   signIn: (email: string, password: string) => Promise<AuthError | null>;
   /**
    * Finish a hosted-UI sign-in with the code it handed back.
@@ -314,6 +327,36 @@ export function AuthProviderContext({
     [plain],
   );
 
+  const requestPasswordReset = useCallback(
+    async (email: string): Promise<AuthError | null> => {
+      if (email.trim().length === 0) return "email-empty";
+      if (!isValidEmail(email)) return "email-malformed";
+      return plain(
+        () => auth.requestPasswordReset(email.trim()),
+        "request a password reset",
+      );
+    },
+    [plain],
+  );
+
+  const confirmPasswordReset = useCallback(
+    async (
+      email: string,
+      code: string,
+      newPassword: string,
+    ): Promise<AuthError | null> => {
+      // The new password is being *created*, so the length rule applies, as it
+      // does at sign-up.
+      const invalid = validateCredentials(email, newPassword);
+      if (invalid) return invalid;
+      return plain(
+        () => auth.confirmPasswordReset(email.trim(), code.trim(), newPassword),
+        "reset the password",
+      );
+    },
+    [plain],
+  );
+
   const signIn = useCallback(
     (email: string, password: string) =>
       attempt(email, password, (e, p) => auth.signIn(e, p), {
@@ -403,6 +446,8 @@ export function AuthProviderContext({
       signInWithProvider,
       confirmSignUp,
       resendCode,
+      requestPasswordReset,
+      confirmPasswordReset,
       signOut,
       deleteAccount,
     }),
@@ -415,6 +460,8 @@ export function AuthProviderContext({
       signInWithProvider,
       confirmSignUp,
       resendCode,
+      requestPasswordReset,
+      confirmPasswordReset,
       signOut,
       deleteAccount,
     ],

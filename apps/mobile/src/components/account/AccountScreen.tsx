@@ -8,6 +8,8 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MIN_PASSWORD_LENGTH } from "@poker/core";
@@ -52,6 +54,8 @@ const MESSAGE: Record<AuthError, string> = {
   "not-confirmed": "Confirm your email first — enter the code we sent you.",
   "password-weak": `Use at least ${MIN_PASSWORD_LENGTH} characters, with a letter and a number.`,
   "too-many-attempts": "Too many tries. Wait a minute and try again.",
+  "code-not-sent":
+    "We can't send a code to this account. If you signed up with Google or Apple, use that button instead.",
   "session-expired": "You've been signed out. Sign in again.",
   network: "Couldn't reach the server. Check your connection.",
   failed: "That didn't work. Try again in a moment.",
@@ -83,6 +87,8 @@ export function AccountScreen() {
     signInWithProvider,
     confirmSignUp,
     resendCode,
+    requestPasswordReset,
+    confirmPasswordReset,
     signOut,
     deleteAccount,
   } = useAuth();
@@ -109,6 +115,14 @@ export function AccountScreen() {
   /** Email and password, revealed on request. Providers are the default. */
   const [showEmail, setShowEmail] = useState(false);
   const [code, setCode] = useState("");
+  /**
+   * Where a password reset is: asking for the address, then for the code and
+   * the new password. `null` when nobody is resetting anything.
+   */
+  const [resetStep, setResetStep] = useState<"request" | "confirm" | null>(
+    null,
+  );
+  const [newPassword, setNewPassword] = useState("");
 
   // Never leave the previous user's address and a filled password field on
   // screen after they sign out — that is one tap from restoring their session
@@ -121,11 +135,13 @@ export function AccountScreen() {
     setError(null);
     setAwaitingCode(false);
     setCode("");
+    setResetStep(null);
+    setNewPassword("");
   }
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
   const scrollOffsetRef = useRef(0);
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
 
   // Two text fields and two buttons is the whole screen, so a keypad covering
   // the lower half covers most of it. Android needs the hook specifically:
@@ -263,6 +279,35 @@ export function AccountScreen() {
     setError(await signIn(email, password));
   };
 
+  const leaveReset = () => {
+    setResetStep(null);
+    setCode("");
+    setNewPassword("");
+    setError(null);
+  };
+
+  const attemptResetRequest = async () => {
+    const failure = await requestPasswordReset(email);
+    setError(failure);
+    if (!failure) setResetStep("confirm");
+  };
+
+  /**
+   * Set the new password, then sign in with it straight away: whoever got this
+   * far has just shown they can read that inbox, and making them type the
+   * password a second time proves nothing more.
+   */
+  const attemptResetConfirm = async () => {
+    const failure = await confirmPasswordReset(email, code, newPassword);
+    if (failure) {
+      setError(failure);
+      return;
+    }
+    setPassword(newPassword);
+    // Signing in clears the reset state, through the account change above.
+    setError(await signIn(email, newPassword));
+  };
+
   const confirmDelete = () => {
     Alert.alert(
       "Delete account",
@@ -308,6 +353,101 @@ export function AccountScreen() {
           variant="danger"
           icon="trash-outline"
           onPress={confirmDelete}
+          disabled={busy}
+        />
+      </CardContent>
+    </Card>
+  ) : resetStep === "request" ? (
+    <Card>
+      <CardHeader icon="key-outline" title="Reset your password" />
+      <CardContent>
+        <Text style={styles.blurb}>
+          Enter the address you signed up with, and we&apos;ll email you a code
+          for setting a new password.
+        </Text>
+        <TextField
+          label="Email"
+          value={email}
+          onChangeText={(next) => {
+            setEmail(next);
+            setError(null);
+          }}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          textContentType="emailAddress"
+          placeholder="you@example.com"
+        />
+        {error ? <Text style={styles.error}>{MESSAGE[error]}</Text> : null}
+        <Button
+          label="Send code"
+          icon="mail-outline"
+          onPress={() => void attemptResetRequest()}
+          disabled={busy}
+        />
+        <Button
+          label="Back to sign in"
+          variant="ghost"
+          onPress={leaveReset}
+          disabled={busy}
+        />
+      </CardContent>
+    </Card>
+  ) : resetStep === "confirm" ? (
+    <Card>
+      <CardHeader icon="mail-open-outline" title="Check your email" />
+      <CardContent>
+        {/* "If", because the server answers the same for an address without an
+            account, so that this form can't be used to find out who has one. */}
+        <Text style={styles.blurb}>
+          {`If there's an account for ${email.trim()}, we've sent it a code. Signed up with Google or Apple? Then there's no password to reset: use that button instead.`}
+        </Text>
+        <TextField
+          label="Code"
+          value={code}
+          onChangeText={(next) => {
+            setCode(next);
+            setError(null);
+          }}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          placeholder="123456"
+        />
+        <TextField
+          label="New password"
+          value={newPassword}
+          onChangeText={(next) => {
+            setNewPassword(next);
+            setError(null);
+          }}
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+          textContentType="newPassword"
+          helper={`At least ${MIN_PASSWORD_LENGTH} characters, with a letter and a number.`}
+        />
+        {error ? <Text style={styles.error}>{MESSAGE[error]}</Text> : null}
+        <Button
+          label="Set new password"
+          icon="checkmark"
+          onPress={() => void attemptResetConfirm()}
+          disabled={
+            busy || code.trim().length === 0 || newPassword.length === 0
+          }
+        />
+        <Button
+          label="Send it again"
+          variant="secondary"
+          icon="refresh"
+          onPress={() => void requestPasswordReset(email).then(setError)}
+          disabled={busy}
+        />
+        <Button
+          label="Back to sign in"
+          variant="ghost"
+          onPress={leaveReset}
           disabled={busy}
         />
       </CardContent>
@@ -423,7 +563,7 @@ export function AccountScreen() {
    * with the demo accounts from the review notes.
    */
   const emailForm =
-    !showEmail || awaitingCode || account ? null : (
+    !showEmail || awaitingCode || resetStep || account ? null : (
       <Card>
         <CardHeader icon="mail" title="Email and password" />
         <CardContent>
@@ -465,6 +605,17 @@ export function AccountScreen() {
             variant="secondary"
             icon="person-add-outline"
             onPress={() => void attemptSignUp()}
+            disabled={busy}
+          />
+          <Button
+            label="Forgot password?"
+            variant="ghost"
+            onPress={() => {
+              setResetStep("request");
+              setCode("");
+              setNewPassword("");
+              setError(null);
+            }}
             disabled={busy}
           />
         </CardContent>

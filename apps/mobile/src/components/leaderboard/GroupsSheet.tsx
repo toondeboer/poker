@@ -266,11 +266,12 @@ export function GroupsSheet({
         return;
       }
       /**
-       * **The code, not a link.** A `pokerkit://` link only opens for somebody
-       * who already has the app, which is most of the point of an invite gone —
-       * and an `https://` one needs a domain, universal links and a page to
-       * catch the tap. The code needs none of that and gives up no entropy: it
-       * is the same 32-character token either way.
+       * **The code, not a link — for now.** The app can open invite links
+       * (`+native-intent.tsx`), but the only domain there is today has Toon's
+       * name in it, and a shared link travels far: he does not want it on every
+       * group chat. So the message carries the code alone until there is a
+       * neutral domain to build the link on. Then this goes back to
+       * `inviteUrlFor(token, <that domain>)` above the code. See ROADMAP.md.
        */
       /**
        * **The name the stores actually use**, which is neither the name on the

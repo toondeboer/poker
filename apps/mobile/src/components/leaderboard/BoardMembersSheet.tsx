@@ -1,18 +1,23 @@
 // src/components/leaderboard/BoardMembersSheet.tsx
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
-import { removalRefusal, sortedMembers, type BoardMember } from "@poker/core";
+import {
+  formatDay,
+  removalRefusal,
+  sortedMembers,
+  type BoardMember,
+} from "@poker/core";
 import { colors, space, text } from "@/src/theme";
 import { Button } from "@/src/components/ui/Button";
 import { IconButton } from "@/src/components/ui/IconButton";
 import { ListRow } from "@/src/components/ui/ListRow";
 import { Sheet } from "@/src/components/ui/Sheet";
 
-/** "Joined 3 Sept 2026", or an honest shrug when the server did not say. */
+/** "Joined 3 Sep 2026", or an honest shrug when the server did not say. */
 const describeMember = (member: BoardMember, isYou: boolean) => {
   const joined =
     member.joinedAt > 0
-      ? `Joined ${new Date(member.joinedAt).toLocaleDateString()}`
+      ? `Joined ${formatDay(member.joinedAt)}`
       : "Join date unknown";
   return isYou ? `${joined} · this phone` : joined;
 };
