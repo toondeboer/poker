@@ -16,6 +16,10 @@ platform-tagged heading (e.g. `## [1.1.3] - 2026-07-20 — Android`) when you cu
 - **Cut for 1.2.3.** The accumulated `[Unreleased]` entries are rolled into this heading; the date is
   the cut date and is corrected to the ship date when the release goes live. Native versions bumped
   to 1.2.3 in `Info.plist`, `build.gradle` and `app.json`.
+- Store listing: `STORE_LISTING.md` opens with "Submitting 1.2.3 — everything to paste": the build
+  numbers of candidate 2, What's New for both stores, and the App Review note covering invite links,
+  password reset and crash reports. App Privacy and Data Safety were updated for the crash reports on
+  2026-12-19.
 
 ### Added
 
