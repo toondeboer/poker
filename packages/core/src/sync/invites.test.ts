@@ -172,3 +172,23 @@ describe("reading a code somebody pasted", () => {
     expect(readInviteCode("plus+and/slash/aaaaaaaaaaaaaaa")).toBeNull();
   });
 });
+
+describe("long hostile input", () => {
+  // CodeQL js/polynomial-redos: `/[…]+$/` slows down with the square of a
+  // long run of the characters it trims. A pasted message is not ours to bound.
+  it("reads or refuses it quickly", () => {
+    const started = Date.now();
+    expect(tokenFromUrl(`https://x/join#${"!".repeat(200_000)}a`)).toBeNull();
+    expect(readInviteCode(`${"!".repeat(200_000)}a`)).toBeNull();
+    expect(inviteUrlFor(TOKEN, `https://x${"/".repeat(200_000)}a`)).toContain(
+      TOKEN,
+    );
+    expect(Date.now() - started).toBeLessThan(1_000);
+  });
+
+  it("still trims what a chat app adds", () => {
+    expect(readInviteCode(`\u201c${TOKEN}\u201d!!`)).toBe(TOKEN);
+    expect(tokenFromUrl(`https://x/join/${TOKEN}).`)).toBe(TOKEN);
+    expect(inviteUrlFor(TOKEN, "https://x///")).toBe(`https://x/join#${TOKEN}`);
+  });
+});

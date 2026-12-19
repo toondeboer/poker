@@ -43,6 +43,20 @@ export const isInviteToken = (value: unknown): value is string =>
   typeof value === "string" && TOKEN.test(value);
 
 /**
+ * `text` without any of `chars` at its end.
+ *
+ * A loop rather than `/[…]+$/`: that pattern retries from every character of a
+ * long run of them and slows down with the square of its length (CodeQL
+ * js/polynomial-redos). What arrives here is pasted or tapped, so its length is
+ * not ours to choose.
+ */
+const trimEndOf = (text: string, chars: string): string => {
+  let end = text.length;
+  while (end > 0 && chars.includes(text[end - 1])) end -= 1;
+  return text.slice(0, end);
+};
+
+/**
  * Build the link to share: `https://…/join#<token>`.
  *
  * **The token goes after the `#`, never in the path.** A browser does not send
@@ -61,9 +75,7 @@ export const inviteUrlFor = (token: string, base: string): string => {
   // `pokerkit://` into `pokerkit:` and produced a single-slash link, which is
   // why the app's own base had to be written as the odd `"pokerkit:/"`. Now the
   // natural spelling works and both are handled.
-  const root = /:\/\/$/.test(base)
-    ? base.slice(0, -1)
-    : base.replace(/\/+$/, "");
+  const root = /:\/\/$/.test(base) ? base.slice(0, -1) : trimEndOf(base, "/");
   return `${root}/${INVITE_PATH}#${encodeURIComponent(token)}`;
 };
 
@@ -107,7 +119,7 @@ export const tokenFromUrl = (url: string): string | null => {
   // Trailing punctuation a chat app or a human put there. `.` and `,` are not
   // base64url, so a token never ends in one and this cannot eat a real
   // character.
-  const trimmed = decoded.replace(/[.,;:!)\]]+$/, "");
+  const trimmed = trimEndOf(decoded, ".,;:!)]");
   return isInviteToken(trimmed) ? trimmed : null;
 };
 
@@ -137,9 +149,10 @@ export const readInviteCode = (input: string): string | null => {
   for (let i = chunks.length - 1; i >= 0; i -= 1) {
     // Quotes and sentence punctuation somebody's chat app or keyboard added.
     // None of them are base64url, so this cannot eat part of a real code.
-    const cleaned = chunks[i]
-      .replace(/^["'\u201c\u2018([]+/, "")
-      .replace(/["'\u201d\u2019.,;:!)\]]+$/, "");
+    const cleaned = trimEndOf(
+      chunks[i].replace(/^["'\u201c\u2018([]+/, ""),
+      "\"'\u201d\u2019.,;:!)]",
+    );
     if (isInviteToken(cleaned)) return cleaned;
   }
   return null;

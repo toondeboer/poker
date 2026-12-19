@@ -2,7 +2,6 @@
 import type { SessionTransport, TimerSyncMessage } from "@poker/core";
 import { backendConfig } from "@/src/services/backendConfig";
 import { httpSessionTransport } from "@/src/services/httpSessionTransport";
-import { generateId } from "@/src/utils/id";
 
 /**
  * A transport that goes nowhere, for developing the screens against.
@@ -22,10 +21,15 @@ import { generateId } from "@/src/utils/id";
 export const loopbackSessionTransport = (): SessionTransport => {
   const sessions = new Map<string, string>();
   const listeners = new Map<string, Set<(message: TimerSyncMessage) => void>>();
+  // A counter, not a random id: nothing here is secret, the map is only ever
+  // read in this process, and CodeQL reads `Math.random()` behind a session id
+  // as insecure randomness (js/insecure-randomness).
+  let hosted = 0;
 
   return {
     async host(joinCode: string): Promise<string> {
-      const sessionId = generateId();
+      hosted += 1;
+      const sessionId = `loopback-${hosted}`;
       sessions.set(joinCode, sessionId);
       return sessionId;
     },
